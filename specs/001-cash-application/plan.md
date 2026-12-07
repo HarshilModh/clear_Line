@@ -71,7 +71,7 @@ api.py       local API for the UI
 web/         React UI
 ```
 
-**Structure Decision**: The `CLAUDE.md` layout plus the extra files from `TECHNICAL_PLAN.md`
+**Structure Decision**: The project brief's layout plus the extra files from `TECHNICAL_PLAN.md`
 (`customers.py`, `cache.py`, `test_extract.py`, `learned.json`).
 
 ## Complexity Tracking

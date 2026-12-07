@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: `CLAUDE.md` (what and why). Implementation detail is in `TECHNICAL_PLAN.md`.
+**Input**: a private project brief (what and why). Implementation detail is in `TECHNICAL_PLAN.md`.
 
 Terms: an **invoice** is a bill a customer owes. A **bank line** is one incoming payment. **Cash
 application** is working out which invoices a payment pays. An **exception** is a payment sent to a

@@ -35,7 +35,7 @@ instructions.
 
 Functions are small and typed. Pydantic models cross every boundary. Money is stored as integer
 cents. Tests MUST never touch the network, and the demo MUST run offline from a clean state.
-No feature may be added that is not in `CLAUDE.md` without asking first.
+No feature may be added that is not in the project brief without asking first.
 
 ## Constraints
 
@@ -55,9 +55,9 @@ No feature may be added that is not in `CLAUDE.md` without asking first.
 
 ## Governance
 
-`CLAUDE.md` is the source of intent and `TECHNICAL_PLAN.md` holds implementation detail. This
+The private project brief is the source of intent and `TECHNICAL_PLAN.md` holds implementation detail. This
 constitution summarizes the rules that must never be broken. Where documents disagree, record the
 choice in the feature spec or plan and tell the owner. Changes to a principle need the owner's
 approval and a version bump.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.2.1 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07

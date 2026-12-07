@@ -1,6 +1,6 @@
 # clear_Line: technical plan
 
-How to build the cash application agent described in CLAUDE.md. CLAUDE.md says what and why; this file says how. Where they disagree, ask before choosing.
+How to build the cash application agent. The spec in `specs/001-cash-application` says what and why; this file says how. Where they disagree, ask before choosing.
 
 Timeline assumption: start Sunday Dec 6 evening, demo Monday Dec 7 at 6 PM. Milestones 1 to 5 tonight, 6 to 8 Monday morning, rehearsal Monday afternoon.
 
@@ -260,7 +260,7 @@ CLI: `python -m clearline.pipeline --db erp.db --no-llm --fresh`, prints a rich 
 
 - `random.seed(7)`. A list of scenario functions; each returns `(customers_delta, invoices_delta, bank_txn, label)`.
 - Labels: `{"BNK-0007": {"outcome": "AUTO", "invoice_ids": ["INV-1043"], "adjustment": {"kind": "EARLY_PAY_DISCOUNT", "cents": 20000}, "max_tier": 2}}` or `{"outcome": "EXCEPTION", "reason": "AMBIGUOUS"}`.
-- Scenarios and counts: the 34-row table in CLAUDE.md.
+- Scenarios and counts: 34 labeled lines, defined in `data/generate.py`.
 - Made-up names only. Dates in Nov to Dec 2026.
 
 ## 14. Eval (evals/run_eval.py)
