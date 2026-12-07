@@ -1,0 +1,13 @@
+/* Changes to the product's stylesheet so it can be drawn frame by frame. */
+:root { font-family: ClearSans, sans-serif; background: #f6f7f4; --topbar: 76px; }
+.mono, .memo, .code { font-family: ClearMono, monospace; }
+*, *::before, *::after { animation: none !important; transition: none !important; }
+
+.app { min-height: 0; height: 100%; text-align: left; }
+.app .sidebar { position: static; height: 100%; }
+.app .topbar { position: static; }
+.app .frame { overflow: hidden; background: var(--page); }
+.app .page { max-width: none; }
+.button { cursor: default; }
+
+.sheet { background: #fff; border: 1px solid rgba(13, 23, 20, 0.09); border-radius: 20px; box-shadow: 0 2px 4px rgba(10, 40, 28, 0.04), 0 40px 90px -20px rgba(10, 40, 28, 0.22); }
