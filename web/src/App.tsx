@@ -4,12 +4,12 @@ import { api, type Evaluation, type Row, type Summary } from "./api";
 import DetailPanel from "./Detail";
 import EvaluationPage from "./Evaluation";
 import Lines, { type Filter } from "./Lines";
+import Queue from "./Queue";
 import Overview from "./Overview";
-import Shell, { PAGES, type Page } from "./Shell";
+import Shell, { type Page } from "./Shell";
 
 const SUBTITLES: Record<Page, string> = {
-  overview:
-    "The model never makes a match. It reads memos, code checks every claim, and anything unverified goes to a person.",
+  overview: "The model never makes a match. Code checks every claim.",
   lines: "Every incoming payment and what happened to it. Open one to see its checks.",
   exceptions: "Payments that could not be proven. Nothing was written for any of them.",
   evaluation: "Scored on labeled cases. One wrong auto-match fails the test suite.",
@@ -94,6 +94,7 @@ export default function App() {
   return (
     <Shell
       page={page}
+      subtitle={SUBTITLES[page]}
       onNavigate={(next) => {
         setPage(next);
         setSelected(null);
@@ -107,10 +108,6 @@ export default function App() {
       onBlurReset={() => setConfirmReset(false)}
     >
       <div className={showsLines && selected ? "page with-drawer" : "page"}>
-        <div className="page-head">
-          <h1>{PAGES[page].label}</h1>
-          <p className="muted">{SUBTITLES[page]}</p>
-        </div>
         {problem && <p className="note warn" role="alert">{problem}</p>}
         {!summary && !problem && <p className="blank">Loading</p>}
 
@@ -121,15 +118,18 @@ export default function App() {
             rows={rows}
             busy={busy}
             onRun={() => void run(false)}
-            onExceptions={() => setPage("exceptions")}
+            onExceptions={(id) => {
+              setPage("exceptions");
+              setSelected(id ?? null);
+            }}
           />
         )}
         {page === "lines" && (
-          <Lines title="Bank lines" rows={rows} filter={filter} onFilter={setFilter}
+          <Lines rows={rows} filter={filter} onFilter={setFilter}
             selected={selected} onSelect={setSelected} />
         )}
         {page === "exceptions" && (
-          <Lines title="Exception queue" rows={waiting} selected={selected} onSelect={setSelected} />
+          <Queue rows={waiting} selected={selected} onSelect={setSelected} />
         )}
         {page === "evaluation" && report && <EvaluationPage report={report} />}
       </div>

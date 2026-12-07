@@ -1,7 +1,7 @@
 import { Check as Tick, Minus, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type Check, type Detail, type Resolution } from "./api";
-import { Badge, CHECKS, money, REASONS } from "./words";
+import { Avatar, Badge, CHECKS, money, REASONS } from "./words";
 
 /** The memo with every quoted piece highlighted. */
 function Memo({ text, quotes }: { text: string; quotes: string[] }) {
@@ -149,12 +149,12 @@ function ResolveForm({ detail, onResolved }: {
                 />
                 <span className="mono">{i.id}</span>
                 <span className="muted">{i.issue_date}</span>
-                <span className="right">{i.amount}</span>
+                <span className="right">{money(i.amount_cents)}</span>
               </label>
             ))}
           </div>
           <p className="muted small">
-            Selected {money(total)} against a payment of {detail.line.amount}. The same checks still
+            Selected {money(total)} against a payment of {money(detail.line.amount_cents)}. The same checks still
             run.
           </p>
           <button className="button primary" disabled={busy || chosen.length === 0} onClick={submit}>
@@ -249,10 +249,16 @@ export default function DetailPanel({ id, version, onClose, onChanged }: {
         {close}
       </div>
       <div className="drawer-body">
-        <p className="figure">{line.amount}</p>
-        <p className="muted">
-          <strong className="ink">{line.payer}</strong> · {line.method} · {line.date}
-        </p>
+        <div className="money-block">
+          <Avatar name={line.payer} />
+          <div>
+            <p className="figure">{money(line.amount_cents)}</p>
+            <p className="muted">
+              <strong className="ink">{line.payer}</strong> · {line.method} · {line.date}
+            </p>
+          </div>
+        </div>
+        <h3>Bank memo</h3>
         <Memo text={line.memo} quotes={quotes} />
         {detail.outcome !== "NOT_RUN" && (
           <Journey detail={detail} checked={split ? checks.slice(1) : checks} />
@@ -279,14 +285,14 @@ export default function DetailPanel({ id, version, onClose, onChanged }: {
                 <div key={i.id}>
                   <span className="mono strong">{i.id}</span>
                   <span className="muted">{i.customer}</span>
-                  <span className="right">{i.amount}</span>
+                  <span className="right">{money(i.amount_cents)}</span>
                 </div>
               ))}
               {detail.adjustment && (
                 <div>
                   <span className="mono">Adjustment</span>
                   <span className="muted">{detail.adjustment.kind}</span>
-                  <span className="right">{detail.adjustment.amount}</span>
+                  <span className="right">${detail.adjustment.amount}</span>
                 </div>
               )}
             </div>

@@ -1,5 +1,5 @@
 import type { Row } from "./api";
-import { Avatar, Badge, REASONS } from "./words";
+import { Avatar, Badge, money, REASONS } from "./words";
 
 export type Filter = "all" | "auto" | "model" | "exception" | "human";
 
@@ -11,36 +11,30 @@ const FILTERS: Record<Filter, { label: string; test: (row: Row) => boolean }> = 
   human: { label: "Resolved", test: (r) => r.outcome === "HUMAN" },
 };
 
-export default function Lines({ title, rows, filter, onFilter, selected, onSelect }: {
-  title: string;
+export default function Lines({ rows, filter, onFilter, selected, onSelect }: {
   rows: Row[];
-  filter?: Filter;
-  onFilter?: (filter: Filter) => void;
+  filter: Filter;
+  onFilter: (filter: Filter) => void;
   selected: string | null;
   onSelect: (id: string) => void;
 }) {
-  const shown = filter ? rows.filter(FILTERS[filter].test) : rows;
+  const shown = rows.filter(FILTERS[filter].test);
   return (
     <section className="card flush">
       <div className="card-head">
-        <h2>
-          {title} <span className="muted tally">{shown.length}</span>
-        </h2>
-        {filter && onFilter && (
-          <div className="pills" role="group" aria-label="Filter by result">
-            {(Object.keys(FILTERS) as Filter[]).map((id) => (
-              <button
-                key={id}
-                className={filter === id ? "pill on" : "pill"}
-                aria-pressed={filter === id}
-                onClick={() => onFilter(id)}
-              >
-                {FILTERS[id].label}
-                <span>{rows.filter(FILTERS[id].test).length}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="pills" role="group" aria-label="Filter by result">
+          {(Object.keys(FILTERS) as Filter[]).map((id) => (
+            <button
+              key={id}
+              className={filter === id ? "pill on" : "pill"}
+              aria-pressed={filter === id}
+              onClick={() => onFilter(id)}
+            >
+              {FILTERS[id].label}
+              <span>{rows.filter(FILTERS[id].test).length}</span>
+            </button>
+          ))}
+        </div>
       </div>
       {shown.length === 0 ? (
         <p className="blank">Nothing here yet.</p>
@@ -53,6 +47,7 @@ export default function Lines({ title, rows, filter, onFilter, selected, onSelec
                 <th>Payer and memo</th>
                 <th className="optional">Received</th>
                 <th className="right">Amount</th>
+                <th className="optional">Invoices</th>
                 <th>Result</th>
               </tr>
             </thead>
@@ -79,7 +74,12 @@ export default function Lines({ title, rows, filter, onFilter, selected, onSelec
                     {row.date}
                     <div className="small">{row.method}</div>
                   </td>
-                  <td className="right strong">{row.amount}</td>
+                  <td className="right strong">{money(row.amount_cents)}</td>
+                  <td className="optional">
+                    {row.outcome === "AUTO" || row.outcome === "HUMAN"
+                      ? row.invoice_ids.map((id) => <span key={id} className="code">{id}</span>)
+                      : <span className="muted">none</span>}
+                  </td>
                   <td title={row.reason ? REASONS[row.reason] : undefined}>
                     <Badge outcome={row.outcome} tier={row.tier} reason={row.reason} />
                   </td>

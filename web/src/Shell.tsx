@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Summary } from "./api";
+import Logo from "./Logo";
 
 export type Page = "overview" | "lines" | "exceptions" | "evaluation";
 
@@ -16,17 +17,6 @@ export const PAGES: Record<Page, { label: string; icon: typeof Landmark }> = {
   exceptions: { label: "Exceptions", icon: TriangleAlert },
   evaluation: { label: "Evaluation", icon: FlaskConical },
 };
-
-function Mark() {
-  return (
-    <span className="mark" aria-hidden="true">
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
-        <path d="M3 10.5l4.2 4.2L17 5" stroke="currentColor" strokeWidth="2.6"
-          strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
-  );
-}
 
 function Status({ summary }: { summary: Summary }) {
   const { audit, model, ledger } = summary;
@@ -51,9 +41,10 @@ function Status({ summary }: { summary: Summary }) {
 }
 
 export default function Shell({
-  page, onNavigate, waiting, summary, busy, confirmReset, onRun, onReset, onBlurReset, children,
+  page, subtitle, onNavigate, waiting, summary, busy, confirmReset, onRun, onReset, onBlurReset, children,
 }: {
   page: Page;
+  subtitle: string;
   onNavigate: (page: Page) => void;
   waiting: number;
   summary: Summary | null;
@@ -68,9 +59,9 @@ export default function Shell({
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <Mark />
+          <Logo />
           <div>
-            <strong>clear_Line</strong>
+            <strong>clear<em>_</em>Line</strong>
             <span>Cash application</span>
           </div>
         </div>
@@ -97,10 +88,9 @@ export default function Shell({
 
       <div className="frame">
         <header className="topbar">
-          <div className="crumbs">
-            <span>clear_Line</span>
-            <span aria-hidden="true">/</span>
-            <strong>{PAGES[page].label}</strong>
+          <div className="title">
+            <h1>{PAGES[page].label}</h1>
+            <p>{subtitle}</p>
           </div>
           <div className="actions">
             <button className="button ghost" disabled={busy} onClick={onReset} onBlur={onBlurReset}>

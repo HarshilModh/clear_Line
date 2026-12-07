@@ -29,7 +29,7 @@ export const CHECKS: Record<string, string> = {
 };
 
 export const money = (cents: number) =>
-  (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -40,7 +40,7 @@ export function Badge({ outcome, tier, reason }: {
 }) {
   const [tone, text] =
     outcome === "AUTO"
-      ? ["good", `Auto · tier ${tier}`]
+      ? [`tier${tier}`, `Auto · tier ${tier}`]
       : outcome === "HUMAN"
         ? ["person", "Resolved by a person"]
         : outcome === "EXCEPTION"
@@ -56,8 +56,9 @@ export function Badge({ outcome, tier, reason }: {
 
 export function Avatar({ name }: { name: string }) {
   const letters = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("");
+  const tint = [...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 5;
   return (
-    <span className="avatar" aria-hidden="true">
+    <span className={`avatar tint${tint}`} aria-hidden="true">
       {letters}
     </span>
   );

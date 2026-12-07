@@ -1,48 +1,52 @@
 import type { Evaluation, Score } from "./api";
 
-function Bar({ score }: { score: Score }) {
+function Mode({ score, model }: { score: Score; model: string | null }) {
   const percent = Math.round(score.automation_rate * 100);
+  const facts = [
+    ["Wrong auto-matches", score.wrong_auto.length],
+    ["Traps held", `${score.traps_caught}/${score.traps}`],
+    ["Right reason code", `${score.right_reason}/${score.traps}`],
+    ["Lines sent to the model", score.model_lines],
+  ];
   return (
-    <div className="bar-row" title={`${score.correct_auto} of ${score.should_auto} lines`}>
-      <span>{score.mode}</span>
+    <section className="card mode">
+      <div className="card-head">
+        <h2>{score.mode}</h2>
+        <span className="muted small">{score.model_lines ? model : "no model calls"}</span>
+      </div>
+      <p className="figure">{percent}%</p>
+      <p className="muted small">
+        {score.correct_auto} of {score.should_auto} payments that should match, did
+      </p>
       <span className="track">
         <span className="fill" style={{ width: `${percent}%` }} />
       </span>
-      <span className="bar-value">
-        <strong>{percent}%</strong> <small>{score.correct_auto}/{score.should_auto}</small>
-      </span>
-    </div>
-  );
-}
-
-export function Automation({ report }: { report: Evaluation }) {
-  const base = report.scores.filter((s) => s.cases === "Labeled");
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h2>When is the model worth it?</h2>
-        <span className="muted">Payments that should match and did</span>
-      </div>
-      {base.map((s) => (
-        <Bar key={s.mode} score={s} />
-      ))}
-      <p className="muted small">
-        {base[base.length - 1].lines} labeled lines of synthetic data. Model:{" "}
-        {report.model_id ?? "none"}.
-      </p>
-      {report.warning && <p className="note warn">{report.warning}</p>}
+      <dl>
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
 
 export default function EvaluationPage({ report }: { report: Evaluation }) {
+  const base = report.scores.filter((s) => s.cases === "Labeled");
   return (
     <>
-      <Automation report={report} />
+      <div className="two-up">
+        {base.map((s) => (
+          <Mode key={s.mode} score={s} model={report.model_id} />
+        ))}
+      </div>
+      {report.warning && <p className="note warn">{report.warning}</p>}
       <section className="card flush">
         <div className="card-head">
           <h2>All measures</h2>
-          <span className="muted">The same cases, with and without the model</span>
+          <span className="muted">The same synthetic cases, with and without the model</span>
         </div>
         <div className="scroll">
           <table className="data numbers">
