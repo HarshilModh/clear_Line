@@ -56,6 +56,11 @@ def load_bank_txns(data_dir: Path = DATA_DIR) -> list[BankTxn]:
     ]
 
 
+def load_aliases(data_dir: Path = DATA_DIR) -> dict[str, list[str]]:
+    """Payer names learned from human corrections, by customer id."""
+    return json.loads((data_dir / "aliases.json").read_text())
+
+
 def load_labels(data_dir: Path = DATA_DIR) -> dict[str, Label]:
     raw = json.loads((data_dir / "labels.json").read_text())
     return {txn_id: Label.model_validate(value) for txn_id, value in raw.items()}

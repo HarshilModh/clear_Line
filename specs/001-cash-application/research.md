@@ -11,7 +11,8 @@
 | Unique idempotency key | On the `decisions` table, with one `applications` row per invoice | `CLAUDE.md` puts it on `applications`, which breaks for one payment covering several invoices |
 | Number of checks | The named checks in `TECHNICAL_PLAN.md` section 9 | Finer split of the 6 in `CLAUDE.md` |
 | Customer hint from the model | May narrow, never proves ownership (spec FR-004) | A memo must not be able to choose whose invoices get paid |
-| Parent and subsidiary | The payer's group is the parent plus its children | Needed for "parent pays for subsidiary" |
+| Parent and subsidiary | A payer may settle its own, its parent's and its subsidiaries' invoices, never a sister company's | Covers "parent pays for subsidiary" and the parent rule in `CLAUDE.md` |
+| Fuzzy name scorer | `token_sort_ratio` instead of `token_set_ratio` | The planned scorer gave "SUPPLY" 100 against "Alder Ridge Supply", which is guessing |
 | Uniqueness with references | Judged among combinations that include the named invoices | Otherwise a named invoice looks ambiguous |
 | "less CM-22" | Open balance is already net of the credit | No new adjustment type |
 | Reason codes in rules-only mode | Traps only need to be escalated | The invented-invoice reason needs the model |

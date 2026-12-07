@@ -125,7 +125,7 @@ Functions:
 - `connect(path) -> Connection`, `seed(conn, customers, invoices)`
 - `open_invoices(conn, customer_ids) -> list[Invoice]`
 - `is_applied(conn, bank_txn_id) -> bool`
-- `apply(conn, decision) -> bool`: one transaction. `INSERT OR IGNORE` into `decisions`. If `changes() == 0`, return False and touch nothing else (replay-safe). Otherwise insert `applications` rows and reduce `open_cents`, set `status='PAID'` when it reaches 0.
+- `apply(conn, txn, decision) -> bool`: one transaction. Refuses (and writes nothing) if a check failed, an invoice is not open, or the cash booked would differ from the cash received. `INSERT OR IGNORE` into `decisions`. If `changes() == 0`, return False and touch nothing else (replay-safe). Otherwise insert `applications` rows and reduce `open_cents`, set `status='PAID'` when it reaches 0.
 - `raise_exception(conn, decision)`: `INSERT OR REPLACE` into `exceptions`.
 - `counts(conn) -> dict` for the demo ("0 new writes").
 
@@ -136,8 +136,8 @@ Idempotency key: `sha256("|".join([txn.id, ",".join(sorted(inv_ids)), str(txn.am
 `resolve(payer_name, customers, aliases) -> list[Customer]`:
 1. Normalize: uppercase, strip punctuation, drop suffixes (INC, LLC, LTD, CORP, CO, HLDGS -> HOLDINGS).
 2. Exact match against normalized names and aliases (including `aliases.json`) -> that customer.
-3. Otherwise `rapidfuzz.process.extract(..., scorer=token_set_ratio)`. Accept the top hit only if score >= 92 and it beats the second by >= 5. Else return [] (do not guess).
-4. If the resolved customer is a parent, the candidate pool is the parent plus all its children.
+3. Otherwise rapidfuzz `token_sort_ratio` (not `token_set_ratio`, which scores a partial name like "SUPPLY" 100). Accept the top customer only if score >= 92 and it beats the second by >= 5. Else return [] (do not guess).
+4. The candidate pool is the payer, its parent and its subsidiaries. Never a sister company.
 
 ## 6. Rules (clearline/rules.py)
 

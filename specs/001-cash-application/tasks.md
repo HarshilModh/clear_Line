@@ -16,8 +16,8 @@
 
 ## Phase 2: Foundation
 
-- [ ] T004 [P] Mock ERP with idempotent `apply()` in `clearline/erp.py` (section 4)
-- [ ] T005 [P] Customer resolution in `clearline/customers.py` with `tests/test_customers.py`
+- [X] T004 [P] Mock ERP with idempotent `apply()` in `clearline/erp.py` (section 4)
+- [X] T005 [P] Customer resolution in `clearline/customers.py` with `tests/test_customers.py`
   (section 5)
 
 **Checkpoint**: data generates and the ledger seeds. Commit.
