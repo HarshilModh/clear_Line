@@ -3,8 +3,8 @@
 import re
 
 from clearline.customers import normalize
-from clearline.models import Claim, Customer, Invoice
-from clearline.rules import invoice_id, invoice_refs
+from clearline.models import BankTxn, Candidate, Claim, Customer, Invoice, Terms
+from clearline.rules import candidate, fits, invoice_id, invoice_refs, reconcile
 
 _UNITS = {w: n for n, w in enumerate(
     ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -51,10 +51,15 @@ def real_spans(claim: Claim, memo: str) -> list[str]:
 
 
 def unsupported_refs(claim: Claim, memo: str) -> list[str]:
-    """Invoice and PO claims whose number appears in none of the real quotes."""
+    """Invoice and PO claims whose number appears in none of the real quotes.
+
+    The number must also be a whole number in the memo, so quoting "1026" out of "10260"
+    supports nothing.
+    """
     quoted: set[int] = set()
     for span in real_spans(claim, memo):
         quoted |= numbers_in(span)
+    quoted &= numbers_in(memo)
     refs = [*claim.invoice_refs, *claim.po_refs]
     return [r for r in refs if claimed_number(r) not in quoted]
 
@@ -71,7 +76,9 @@ def supported_hint(
         return None
     names = [customer.name, *customer.aliases, *(learned or {}).get(customer.id, [])]
     quotes = [f" {normalize(s)} " for s in real_spans(claim, memo)]
-    if any(f" {normalize(n)} " in q for n in names for q in quotes if normalize(n)):
+    whole = f" {normalize(memo)} "  # the name must be whole words in the memo too
+    wanted = [f" {n} " for name in names if (n := normalize(name))]
+    if any(n in whole and n in q for n in wanted for q in quotes):
         return customer
     return None
 
@@ -87,3 +94,27 @@ def named_invoices(memo: str, claim: Claim | None, ledger: list[Invoice]) -> lis
             matches = [i.id for i in ledger if i.po and claimed_number(i.po) == claimed_number(ref)]
             named.extend(matches or [ref])  # an unknown PO stays, and fails "invoices exist"
     return list(dict.fromkeys(named))
+
+
+def tier2(
+    txn: BankTxn, payer_id: str, pool: list[Invoice], claim: Claim, customers: list[Customer],
+    learned: dict[str, list[str]] | None = None,
+) -> list[Candidate]:
+    """Turn claims into candidates. Empty when the claim adds nothing to go on.
+
+    A named invoice is proposed even if it is missing, paid or does not add up, so that
+    verify.py can say exactly why it is refused.
+    """
+    terms: dict[str, Terms] = {c.id: c.terms for c in customers}
+    quotes = real_spans(claim, txn.memo)
+    named = named_invoices(txn.memo, claim, pool)
+    if named:
+        found = [i for i in pool if i.id in named]
+        adjustment = reconcile(txn, found, terms)[1] if len(found) == len(named) else None
+        return [Candidate(tier=2, customer_id=payer_id, invoice_ids=sorted(named),
+                          adjustment=adjustment, evidence=quotes)]
+    hint = supported_hint(claim, txn.memo, customers, learned)
+    if hint is None:
+        return []
+    narrowed = [i for i in pool if i.customer_id == hint.id]
+    return [candidate(2, payer_id, fit, quotes) for fit in fits(txn, narrowed, terms, [])]

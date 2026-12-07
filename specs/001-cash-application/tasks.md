@@ -34,13 +34,13 @@
 
 ## Phase 4: US2 Model extraction (P1)
 
-- [ ] T010 [P] [US2] Prompt in `prompts/extract_v1.md` (section 7)
-- [ ] T011 [P] [US2] Record, replay and live cache in `clearline/cache.py` (section 8)
-- [ ] T012 [US2] Gemini JSON schema call and claim to candidate in `clearline/extract.py`
+- [X] T010 [P] [US2] Prompt in `prompts/extract_v1.md` (section 7)
+- [X] T011 [P] [US2] Record, replay and live cache in `clearline/cache.py` (section 8)
+- [X] T012 [US2] Gemini JSON schema call and claim to candidate in `clearline/extract.py`
   (section 7, spec FR-004)
-- [ ] T013 [US2] Mocked tests in `tests/test_extract.py`, including the payload content test
+- [X] T013 [US2] Mocked tests in `tests/test_extract.py`, including the payload content test
 - [ ] T014 [US2] Wire tier 2 into `clearline/pipeline.py` and record `.cache/llm/` once
-  (needs `GEMINI_API_KEY` and `GEMINI_MODEL_ID` in `.env`)
+  (wiring done; recording still needs `GEMINI_API_KEY` and `GEMINI_MODEL_ID` in `.env`)
 
 **Checkpoint**: messy memos match at tier 2 in replay mode. Commit.
 

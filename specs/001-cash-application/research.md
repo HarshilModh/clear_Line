@@ -2,6 +2,8 @@
 
 | Topic | Decision | Why |
 | --- | --- | --- |
+| A quoted number or name | Must be a whole number or word in the memo, not a slice of a longer one | Quoting "1026" out of "10260" would otherwise support INV-1026 |
+| Unknown payer | The model is not called | A memo cannot establish whose money it is |
 | A tie at tier 1 | Record `AMBIGUOUS` and still try tier 2, which may only narrow the choice | Rules can only miss a reference when two invoices tie, so stopping would mean the messy memo cases never reach the model. Confirmed by owner 2026-12-07 |
 | Evidence must support the claim | The quoted text must contain the claimed number (digits or words) or customer name | A real but unrelated quote would otherwise let the model choose between two equal invoices. Confirmed by owner 2026-12-07 |
 | Model provider | Gemini API, not Bedrock | Owner's choice, 2026-12-07 |

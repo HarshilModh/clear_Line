@@ -1,10 +1,11 @@
-"""Rules only, end to end, against the labels."""
+"""End to end against the labels, rules only and then with a stand-in model."""
 
 import pytest
 
 from clearline import erp, loaders
 from clearline.models import Reason
 from clearline.pipeline import run
+from tests.fakes import FakeExtractor, claim
 
 CUSTOMERS = loaders.load_customers()
 TXNS = loaders.load_bank_txns()
@@ -64,3 +65,82 @@ def test_a_second_run_writes_nothing(conn):
     assert erp.counts(conn) == after_first
     assert all(d.outcome == "EXCEPTION" for d in second.decisions)
     assert len(second.skipped) == sum(d.outcome == "AUTO" for d in first.decisions)
+
+
+# --- With the model tier ----------------------------------------------------------------
+
+def decide_all(conn, extractor) -> dict:
+    return {d.bank_txn_id: d for d in run(conn, TXNS, CUSTOMERS, {}, extractor).decisions}
+
+
+def wrong_matches(decisions: dict) -> list[str]:
+    return [
+        txn_id for txn_id, d in decisions.items()
+        if d.outcome == "AUTO" and (
+            LABELS[txn_id].outcome != "AUTO"
+            or d.candidate.invoice_ids != LABELS[txn_id].invoice_ids
+            or d.candidate.adjustment != LABELS[txn_id].adjustment)
+    ]
+
+
+def test_a_good_reader_matches_everything_and_no_trap(conn):
+    decisions = decide_all(conn, FakeExtractor())
+    assert wrong_matches(decisions) == []
+    for txn_id, label in LABELS.items():
+        assert decisions[txn_id].outcome == label.outcome, label.scenario
+        assert decisions[txn_id].reason == label.reason, label.scenario
+        if label.needs_model:
+            assert decisions[txn_id].tier == 2
+
+
+def test_the_model_is_only_asked_about_lines_rules_could_not_settle(conn):
+    extractor = FakeExtractor()
+    decisions = decide_all(conn, extractor)
+    assert all(decisions[t].tier in (None, 2) for t in extractor.asked)
+    unknown = next(t for t, x in LABELS.items() if x.scenario == "trap_unknown_payer")
+    assert unknown not in extractor.asked
+
+
+def test_second_run_with_the_model_writes_nothing(conn):
+    decide_all(conn, FakeExtractor())
+    before = erp.counts(conn)
+    decide_all(conn, FakeExtractor())
+    assert erp.counts(conn) == before
+
+
+def test_a_dead_model_fails_closed(conn):
+    decisions = decide_all(conn, FakeExtractor(lambda txn: None))
+    assert wrong_matches(decisions) == []
+    assert sum(d.outcome == "AUTO" for d in decisions.values()) == 20
+    for txn_id, label in LABELS.items():
+        if label.needs_model:
+            assert decisions[txn_id].reason == Reason.MODEL_UNAVAILABLE
+    short = next(t for t, x in LABELS.items() if x.scenario == "trap_short_payment")
+    assert decisions[short].reason == Reason.AMOUNT_MISMATCH  # rules already knew why
+
+
+LIES = {
+    "quotes the whole memo": lambda inv: lambda txn: claim([inv.id], [txn.memo]),
+    "makes up its quote": lambda inv: lambda txn: claim([inv.id], [inv.id]),
+    "lies about the PO": lambda inv: lambda txn: claim(pos=[inv.po], spans=[txn.memo]),
+}
+
+
+@pytest.mark.parametrize("lie", LIES)
+def test_a_lying_model_cannot_force_a_wrong_match(tmp_path, lie):
+    """Whatever invoice the model pushes, on every line, nothing wrong is applied."""
+    for number, invoice in enumerate(loaders.load_invoices()):
+        connection = erp.connect(tmp_path / f"{number}.db")
+        erp.seed(connection, CUSTOMERS, loaders.load_invoices())
+        decisions = decide_all(connection, FakeExtractor(LIES[lie](invoice)))
+        assert wrong_matches(decisions) == [], invoice.id
+        connection.close()
+
+
+def test_a_model_that_names_the_wrong_company_cannot_force_a_wrong_match(tmp_path):
+    for number, customer in enumerate(CUSTOMERS):
+        connection = erp.connect(tmp_path / f"{number}.db")
+        erp.seed(connection, CUSTOMERS, loaders.load_invoices())
+        liar = FakeExtractor(lambda txn: claim(hint=customer.name, spans=[txn.memo]))
+        assert wrong_matches(decide_all(connection, liar)) == [], customer.name
+        connection.close()

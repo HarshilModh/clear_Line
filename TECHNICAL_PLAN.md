@@ -176,7 +176,7 @@ claim = Claim.model_validate_json(interaction.output_text)
 tokens = interaction.usage.total_input_tokens
 ```
 
-Not yet run against the live API. Confirm on the first call that the chosen model accepts these settings.
+The SDK accepts this request (checked against a local stand-in), but it has not run against the live API. Confirm on the first call that the chosen model accepts these settings.
 
 - `payload` = `{"memo": ..., "payer_name": ..., "customer_names": [...]}`. Nothing else.
 - Timeout 10 s, 1 retry (set in the call above). Any exception or validation error -> return `None`, and the pipeline records MODEL_UNAVAILABLE.
@@ -186,7 +186,8 @@ Prompt (extract_v1.md) rules to include: only report what the memo says; copy ev
 
 ## 8. LLM cache (clearline/cache.py)
 
-- Key: `sha256(model_id | prompt_version | canonical_json(payload))`.
+- Key: `sha256(model_id | prompt_version | prompt_text | canonical_json(payload))`.
+- `.cache/llm/model.txt` records which model answered, so replay works with no environment set.
 - Files: `.cache/llm/<key>.json` with the claim, input tokens and model ID. Commit this folder (synthetic data only, no secrets).
 - `LLM_MODE` env var: `record` (call, then save), `replay` (cache only; a miss returns None -> MODEL_UNAVAILABLE), `live` (call, no save). Default `replay` for tests and the demo.
 
@@ -224,6 +225,8 @@ for txn in bank_txns:
     if no outcome: exception with the most specific reason seen, else NO_CANDIDATE
     audit.append(decision)
 ```
+
+If the model call fails, a line the rules called `AMBIGUOUS` or `NO_CANDIDATE` becomes `MODEL_UNAVAILABLE`; a definite rules reason (duplicate, amount, discount) is kept. The model is not called when the payer is unknown.
 
 Reason priority when several apply: OVER_LIMIT, POSSIBLE_DUPLICATE, UNEARNED_DISCOUNT, AMBIGUOUS, AMOUNT_MISMATCH, MODEL_UNVERIFIED, MODEL_UNAVAILABLE, NO_CANDIDATE.
 

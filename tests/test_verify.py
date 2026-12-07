@@ -172,3 +172,21 @@ def test_an_unquoted_customer_hint_is_ignored(conn):
 ])
 def test_spoken_numbers(words, number):
     assert number in spoken_numbers(words)
+
+
+@pytest.mark.parametrize("memo, span", [
+    ("REF 10260", "1026"),                  # a slice of a longer number
+    ("ACCT 4410265", "1026"),
+    ("TEN TWENTY SIXTEEN", "TEN TWENTY SIX"),  # a slice of a longer word
+])
+def test_a_slice_of_a_longer_number_supports_nothing(conn, memo, span):
+    said = claim(refs=["INV-1026"], spans=[span])
+    checks = check(dunmore(memo), proposal("INV-1026", tier=2), conn, CUSTOMERS, claim=said)
+    assert failures(checks)["evidence_supports"] == Reason.MODEL_UNVERIFIED
+
+
+def test_a_slice_of_a_longer_name_does_not_narrow(conn):
+    said = claim(hint="Contoso Labs LLC", spans=["CONTOSO"])
+    checks = check(parent_payment("DINNER AT CONTOSOLAND PARK"),
+                   proposal(contoso_invoice(), tier=2), conn, CUSTOMERS, claim=said)
+    assert failures(checks) == {"unique_fit": Reason.AMBIGUOUS}

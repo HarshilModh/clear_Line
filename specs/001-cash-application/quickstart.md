@@ -44,5 +44,5 @@ uv run uvicorn api:app --host 127.0.0.1 --port 8000
 Copy `.env.example` to `.env` and fill in the key, then:
 
 ```bash
-LLM_MODE=record uv run --env-file .env python evals/run_eval.py
+LLM_MODE=record uv run --env-file .env python -m clearline.pipeline --db erp.db --fresh
 ```
