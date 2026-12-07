@@ -1,0 +1,19 @@
+# Decisions where the source documents disagree or are silent
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| A tie at tier 1 | Record `AMBIGUOUS` and still try tier 2, which may only narrow the choice | Rules can only miss a reference when two invoices tie, so stopping would mean the messy memo cases never reach the model. Proposed, owner to confirm before Phase 3 |
+| Evidence must support the claim | The quoted text must contain the claimed number (digits or words) or customer name | A real but unrelated quote would otherwise let the model choose between two equal invoices. Proposed, owner to confirm before Phase 3 |
+| Model provider | Gemini API, not Bedrock | Owner's choice, 2026-12-07 |
+| Web UI | React replaces the optional Streamlit view, built after the core | Owner's choice. First thing cut if behind |
+| Jev (TypeSafe AI) | Not part of the design yet | It cannot extract text, only pick, score or answer yes or no. Owner has not decided |
+| Build order | Follow `TECHNICAL_PLAN.md` milestones (ERP before extraction) | Verification needs the ledger |
+| Unique idempotency key | On the `decisions` table, with one `applications` row per invoice | `CLAUDE.md` puts it on `applications`, which breaks for one payment covering several invoices |
+| Number of checks | The named checks in `TECHNICAL_PLAN.md` section 9 | Finer split of the 6 in `CLAUDE.md` |
+| Customer hint from the model | May narrow, never proves ownership (spec FR-004) | A memo must not be able to choose whose invoices get paid |
+| Parent and subsidiary | The payer's group is the parent plus its children | Needed for "parent pays for subsidiary" |
+| Uniqueness with references | Judged among combinations that include the named invoices | Otherwise a named invoice looks ambiguous |
+| "less CM-22" | Open balance is already net of the credit | No new adjustment type |
+| Reason codes in rules-only mode | Traps only need to be escalated | The invented-invoice reason needs the model |
+| Learned aliases | Evaluation uses the original aliases; learned cases are their own row | Otherwise resolving the unknown-payer trap would fail the gate |
+| Prompt injection trap | The generator gives it an amount no invoice supports, so it must be an exception | `CLAUDE.md` allows two outcomes; one keeps "all traps escalated" exact |
