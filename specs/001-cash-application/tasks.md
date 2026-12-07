@@ -70,8 +70,8 @@
 
 ## Phase 8: US6 Demo and polish (P3)
 
-- [ ] T023 [US6] `demo.py` running offline from a clean state, including reset of learned aliases
-- [ ] T024 [US6] `README.md` with architecture, results table and honest limits (include: a quoted number is
+- [X] T023 [US6] `demo.py` running offline from a clean state, including reset of learned aliases
+- [X] T024 [US6] `README.md` with architecture, results table and honest limits (include: a quoted number is
   checked, its meaning is not, so "not paying invoice 1026" would pass; the audit
   chain cannot see records cut from the end)
 - [ ] T025 [US6] Owner rehearses with Wi-Fi off, records a 60 second backup video, pushes to GitHub

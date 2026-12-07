@@ -65,7 +65,7 @@ clearline/   models, loaders, erp, customers, rules, claims, verify, pipeline, e
 prompts/     extract_v1.md
 evals/       run_eval.py, holdout.json, learned.json
 tests/       helpers, fakes, test_generate, test_erp, test_customers, test_rules, test_verify, test_pipeline, test_extract, test_idempotency,
-             test_audit_chain, test_resolve, test_eval_gate, test_api
+             test_audit_chain, test_resolve, test_eval_gate, test_api, test_demo
 .cache/llm/  recorded model answers, committed
 api.py       local API for the UI
 web/         React UI

@@ -306,7 +306,7 @@ The demo is shown in the web app only. Cut order if behind: README polish, then 
 
 ## 17. Demo runbook (Monday)
 
-- Before leaving: `LLM_MODE=replay python demo.py` on the laptop with Wi-Fi off. Record a 60-second screen video as a backup on your phone. Push to a public GitHub repo.
+- Before leaving: `uv run --offline python demo.py` on the laptop with Wi-Fi off. Record a 60-second screen video as a backup on your phone. Push to a public GitHub repo.
 - 30-second version: design rule in one sentence, the eval table, one refused match with its reason.
 - 2-minute version: run, open one tier-2 match and its checks, resolve an exception and rerun, rerun everything for 0 new writes, eval table.
 
