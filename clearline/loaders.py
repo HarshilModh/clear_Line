@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from clearline.models import BankTxn, Customer, Invoice, Label, to_cents
+from clearline.models import BankTxn, Customer, Invoice, Label, TaughtMatch, to_cents
 from config import DATA_DIR
 
 
@@ -59,6 +59,12 @@ def load_bank_txns(data_dir: Path = DATA_DIR) -> list[BankTxn]:
 def load_aliases(data_dir: Path = DATA_DIR) -> dict[str, list[str]]:
     """Payer names learned from human corrections, by customer id."""
     return json.loads((data_dir / "aliases.json").read_text())
+
+
+def load_taught(data_dir: Path = DATA_DIR) -> list[TaughtMatch]:
+    """Rules learned from human corrections."""
+    path = data_dir / "learned_rules.json"
+    return [TaughtMatch.model_validate(r) for r in json.loads(path.read_text())]
 
 
 def load_labels(data_dir: Path = DATA_DIR) -> dict[str, Label]:

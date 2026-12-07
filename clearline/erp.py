@@ -99,7 +99,7 @@ def apply(conn: sqlite3.Connection, txn: BankTxn, decision: Decision) -> bool:
     Raises ValueError, and writes nothing, if the match does not hold against the ledger.
     """
     candidate = decision.candidate
-    if decision.outcome != "AUTO" or candidate is None:
+    if decision.outcome not in ("AUTO", "HUMAN") or candidate is None:
         raise ValueError(f"{txn.id}: only a verified match can be applied")
     if any(not check.passed for check in decision.checks):
         raise ValueError(f"{txn.id}: a check failed, refusing to write")
@@ -133,6 +133,8 @@ def apply(conn: sqlite3.Connection, txn: BankTxn, decision: Decision) -> bool:
             conn.execute(
                 "UPDATE invoices SET open_cents = 0, status = 'PAID' WHERE id = ?", (invoice.id,)
             )
+        # A booked line is no longer waiting for anyone.
+        conn.execute("UPDATE exceptions SET status = 'RESOLVED' WHERE bank_txn_id = ?", (txn.id,))
     return True
 
 

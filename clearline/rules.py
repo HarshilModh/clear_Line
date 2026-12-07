@@ -7,7 +7,8 @@ import re
 from itertools import combinations
 
 from clearline.models import (
-    Adjustment, BankTxn, Candidate, Check, Invoice, Reason, Terms, discounted_cents, format_cents,
+    Adjustment, BankTxn, Candidate, Check, Invoice, Reason, TaughtMatch, Terms, discounted_cents,
+    format_cents,
 )
 from config import DISCOUNT_DAYS, FEE_MAX_CENTS, MAX_INVOICES_PER_PAYMENT
 
@@ -89,6 +90,19 @@ def candidate(tier: int, payer_id: str, fit: Fit, evidence: list[str]) -> Candid
     invoices, adjustment = fit
     return Candidate(tier=tier, customer_id=payer_id, adjustment=adjustment,
                      invoice_ids=sorted(i.id for i in invoices), evidence=evidence)
+
+
+def memo_key(memo: str) -> str:
+    return " ".join(memo.upper().split())
+
+
+def taught_match(txn: BankTxn, payer_id: str, taught: list[TaughtMatch]) -> list[str]:
+    """Invoices a person chose before for exactly this payer, memo and amount."""
+    for rule in taught:
+        if (rule.customer_id == payer_id and rule.amount_cents == txn.amount_cents
+                and rule.memo == memo_key(txn.memo)):
+            return sorted(rule.invoice_ids)
+    return []
 
 
 def tier0(

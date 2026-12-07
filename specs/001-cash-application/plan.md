@@ -60,7 +60,7 @@ section 7. Command line shapes are sections 10 and 12. API routes are section 12
 ```text
 config.py
 demo.py
-data/        generate.py, CSVs, labels.json, aliases.json
+data/        generate.py, CSVs, labels.json, aliases.json, learned_rules.json
 clearline/   models, loaders, erp, customers, rules, claims, verify, pipeline, extract, cache, audit, resolve
 prompts/     extract_v1.md
 evals/       run_eval.py, holdout.json, learned.json

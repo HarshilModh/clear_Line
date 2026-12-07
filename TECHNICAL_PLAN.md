@@ -21,7 +21,7 @@ bank_txns.csv ──► pipeline.py (per line) ──────┤
                     └─ audit.append()          │  hash-chained JSONL
                                                │
 evals/run_eval.py ──► pipeline on a fresh DB ──► compare with labels.json ──► metrics table
-resolve.py ──► human fix ──► aliases.json + new labeled case
+resolve.py ──► human fix ──► alias or narrow rule + new labeled case
 ```
 
 Key decision: every tier proposes a candidate match, and one shared `verify.check()` decides. Tiers never write directly. This keeps the rule "nothing is auto-applied without passing the checks" true for rules as well as the model.
@@ -242,15 +242,16 @@ CLI: `python -m clearline.pipeline --db erp.db --no-llm --fresh`, prints a rich 
 
 ## 12. Corrections (clearline/resolve.py)
 
-`python -m clearline.resolve BNK-0021 --invoice INV-1050 --customer CUST-004`
-1. Apply the match through `erp.apply` (tier marked as `HUMAN`).
-2. If the payer name didn't resolve, add it to `aliases.json` for that customer. If a PO or odd ref was the key, add a ref alias.
-3. Append the case to `evals/learned.json` with the label.
-4. Next run: that payer resolves at tier 1, no model call. The eval shows it.
+`python -m clearline.resolve BNK-0031 --invoice INV-1041 --customer CUST-008`
+
+1. The line must have an open exception. The chosen invoices go through the same checks. A person may override only `unique_fit` and `under_limit`.
+2. The decision is logged as `HUMAN`, applied to the ledger and the exception is closed.
+3. If the payer name did not resolve, it is added to `data/aliases.json`. If that is not enough to match the line again, a rule for the exact payer, memo and amount is added to `data/learned_rules.json`.
+4. The case is added to `evals/learned.json`. On the next clean run the line matches at tier 1 with no model call. A payment over the limit still goes to a person.
 
 ## 12b. API and web UI (api.py, web/)
 
-- FastAPI: `GET /summary`, `GET /decisions`, `GET /decisions/{bank_txn_id}`, `GET /exceptions`, `POST /exceptions/{bank_txn_id}/resolve`.
+- FastAPI: `GET /summary`, `GET /decisions`, `GET /decisions/{bank_txn_id}`, `GET /exceptions`, `POST /exceptions/{bank_txn_id}/resolve`, `POST /run`, `POST /reset` (clean ledger and forget learned fixes), `GET /eval`, `GET /audit/verify`.
 - The API holds no matching logic. Resolve calls the same function as `clearline.resolve`. It binds to 127.0.0.1 only.
 - React + TypeScript + Vite in `web/`. Three screens: dashboard, decision detail with checks and evidence, exception queue.
 - No CDN fonts or scripts. FastAPI serves `web/dist`, so the demo is one process with no network.
@@ -301,7 +302,7 @@ Expected shape of the result (fill in real numbers):
 | 9 | README + demo.py | `python demo.py` runs offline from clean state | 30 min |
 | 10 | api.py + React UI | dashboard, decision detail and exception queue work offline; starts after 1 to 8, no later than Monday 3 PM | 90 min |
 
-Cut order if behind: React UI, then the tamper demo for the audit chain. Never cut the gate, idempotency, or resolve.py.
+The demo is shown in the web app only. Cut order if behind: README polish, then the backup video. Never cut the web app, the gate, idempotency, or resolve.py.
 
 ## 17. Demo runbook (Monday)
 

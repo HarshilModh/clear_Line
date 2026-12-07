@@ -49,8 +49,9 @@ No feature may be added that is not in `CLAUDE.md` without asking first.
 ## Development Workflow
 
 - Each build step ends with passing tests and a commit.
-- Cut order when behind: React UI first, then the hash chain.
-- Never cut the eval gate, the idempotency test or the corrections loop.
+- The demo is shown in the web app only (owner, 2026-12-07).
+- Cut order when behind: README polish, then the backup video.
+- Never cut the web app, the eval gate, the idempotency test or the corrections loop.
 
 ## Governance
 
@@ -59,4 +60,4 @@ constitution summarizes the rules that must never be broken. Where documents dis
 choice in the feature spec or plan and tell the owner. Changes to a principle need the owner's
 approval and a version bump.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07

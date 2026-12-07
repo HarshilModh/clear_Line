@@ -17,7 +17,8 @@ from clearline.audit import AuditLog
 from clearline.customers import resolve
 from clearline.extract import Extractor
 from clearline.models import (
-    BankTxn, Candidate, Check, Claim, Customer, Decision, Invoice, Reason, format_cents,
+    BankTxn, Candidate, Check, Claim, Customer, Decision, Invoice, Reason, TaughtMatch,
+    format_cents,
 )
 from config import PROMPT_VERSION
 
@@ -42,8 +43,9 @@ def _no(name: str, reason: Reason, detail: str) -> Check:
 def _verified(
     txn: BankTxn, candidate: Candidate, conn: sqlite3.Connection, customers: list[Customer],
     learned: dict[str, list[str]], claim: Claim | None = None,
+    taught: list[TaughtMatch] | None = None,
 ) -> Decision:
-    checks = verify.check(txn, candidate, conn, customers, learned, claim)
+    checks = verify.check(txn, candidate, conn, customers, learned, claim, taught)
     if not all(c.passed for c in checks):
         return _exception(txn, checks, candidate)  # a failed check ends the line
     return Decision(
@@ -86,6 +88,7 @@ def _model_tier(
 def decide(
     txn: BankTxn, conn: sqlite3.Connection, customers: list[Customer],
     learned: dict[str, list[str]], extractor: Extractor | None = None,
+    taught: list[TaughtMatch] | None = None,
 ) -> Decision:
     """Decide one line. Reads the ledger, writes nothing."""
     pool = resolve(txn.payer_name, customers, learned)
@@ -95,6 +98,14 @@ def decide(
     payer_ids = [c.id for c in pool]
     terms = {c.id: c.terms for c in customers}
     invoices = erp.open_invoices(conn, payer_ids)
+
+    if chosen := rules.taught_match(txn, pool[0].id, taught or []):
+        found = [i for i in invoices if i.id in chosen]
+        ok, adjustment = rules.reconcile(txn, found, terms)
+        if len(found) == len(chosen) and ok:  # otherwise the rule is stale: carry on
+            proposal = Candidate(tier=1, customer_id=pool[0].id, invoice_ids=chosen,
+                                 adjustment=adjustment, evidence=["learned from a person"])
+            return _verified(txn, proposal, conn, customers, learned, taught=taught)
 
     exact = rules.tier0(txn, pool[0].id, invoices, terms)
     options = [exact] if exact else rules.tier1(txn, pool[0].id, invoices, terms)
@@ -116,6 +127,7 @@ def decide(
 def run(
     conn: sqlite3.Connection, txns: list[BankTxn], customers: list[Customer],
     learned: dict[str, list[str]], log: AuditLog, extractor: Extractor | None = None,
+    taught: list[TaughtMatch] | None = None,
 ) -> RunResult:
     result = RunResult(decisions=[], skipped=[])
     for txn in txns:
@@ -123,7 +135,7 @@ def run(
             log.skipped(txn)
             result.skipped.append(txn.id)
             continue
-        decision = decide(txn, conn, customers, learned, extractor)
+        decision = decide(txn, conn, customers, learned, extractor, taught)
         log.decision(txn, decision)  # recorded first: nothing is booked without a record
         if decision.outcome == "AUTO":
             erp.apply(conn, txn, decision)
@@ -173,7 +185,8 @@ def main() -> None:
     conn = erp.connect(args.db)
     erp.seed(conn, customers, loaders.load_invoices())
     before = erp.counts(conn)["decisions"]
-    result = run(conn, txns, customers, loaders.load_aliases(), AuditLog(args.audit), extractor)
+    result = run(conn, txns, customers, loaders.load_aliases(), AuditLog(args.audit), extractor,
+                 loaders.load_taught())
     report(result, txns, erp.counts(conn)["decisions"] - before, console)
     if extractor:
         stats = extractor.stats

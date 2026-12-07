@@ -7,7 +7,7 @@
 | A tie at tier 1 | Record `AMBIGUOUS` and still try tier 2, which may only narrow the choice | Rules can only miss a reference when two invoices tie, so stopping would mean the messy memo cases never reach the model. Confirmed by owner 2026-12-07 |
 | Evidence must support the claim | The quoted text must contain the claimed number (digits or words) or customer name | A real but unrelated quote would otherwise let the model choose between two equal invoices. Confirmed by owner 2026-12-07 |
 | Model provider | Gemini API, not Bedrock | Owner's choice, 2026-12-07 |
-| Web UI | React replaces the optional Streamlit view, built after the core | Owner's choice. First thing cut if behind |
+| Web UI | React replaces the optional Streamlit view. The demo is shown in it only, so it is never cut | Owner's choice, 2026-12-07 |
 | Jev (TypeSafe AI) | Not part of the design yet | It cannot extract text, only pick, score or answer yes or no. Owner has not decided |
 | Build order | Follow `TECHNICAL_PLAN.md` milestones (ERP before extraction) | Verification needs the ledger |
 | Unique idempotency key | On the `decisions` table, with one `applications` row per invoice | `CLAUDE.md` puts it on `applications`, which breaks for one payment covering several invoices |
@@ -21,3 +21,7 @@
 | Reason codes in rules-only mode | Traps only need to be escalated | The invented-invoice reason needs the model |
 | Learned aliases | Evaluation uses the original aliases; learned cases are their own row | Otherwise resolving the unknown-payer trap would fail the gate |
 | Prompt injection trap | The generator gives it an amount no invoice supports, so it must be an exception | `CLAUDE.md` allows two outcomes; one keeps "all traps escalated" exact |
+| What a person may override | Only a tie and the size limit | A person cannot make wrong arithmetic, a paid invoice or another company's invoice right |
+| A person's decision | Recorded as `HUMAN` with no tier | It must never count as an auto-match |
+| When an alias is not enough | Save a rule for that exact payer, memo and amount | `CLAUDE.md` allows "or a rule". Narrow rules cannot spread to other payments |
+| A learned large payment | Still goes to a person next time | A correction never raises the auto limit |

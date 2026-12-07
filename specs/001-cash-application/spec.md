@@ -102,12 +102,12 @@ the limits.
 
 **Independent Test**: Turn Wi-Fi off and run the demo command.
 
-### User Story 7 - Work the results in a web screen (Priority: P3)
+### User Story 7 - Work the results in a web screen (Priority: P1)
 
-The operator sees a run summary, opens a decision to see its checks and evidence, and resolves an
-exception.
+The operator runs the bank lines, sees a run summary and the evaluation table, opens a decision to
+see its checks and evidence, resolves an exception, reruns, and can reset to a clean state.
 
-**Why this priority**: It makes the demo easier to follow. The command line already covers it.
+**Why this priority**: The demo is shown in the web app only.
 
 **Independent Test**: With no network, open the screen, view one model-tier match and resolve one
 exception.

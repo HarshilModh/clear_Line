@@ -54,18 +54,18 @@
 
 ## Phase 6: US3 Evaluation (P1)
 
-- [ ] T018 [US3] Metrics, ablation (same run with and without the model) and `evals/results.md`
+- [X] T018 [US3] Metrics, ablation (same run with and without the model) and `evals/results.md`
   in `evals/run_eval.py` (section 14)
-- [ ] T019 [US3] Zero wrong match and all traps gate in `tests/test_eval_gate.py`
+- [X] T019 [US3] Zero wrong match and all traps gate in `tests/test_eval_gate.py`
 - [ ] T020 [US3] Owner writes about 5 cases by hand in `evals/holdout.json`. No rule tuning to them
 
 **Checkpoint**: eval table prints and the gate passes. Commit.
 
 ## Phase 7: US5 Corrections (P2)
 
-- [ ] T021 [US5] `clearline/resolve.py` writing `data/aliases.json` and `evals/learned.json`
-  (section 12)
-- [ ] T022 [US5] `tests/test_resolve.py`: resolve, rerun, tier 1 with no model call
+- [X] T021 [US5] `clearline/resolve.py` writing `data/aliases.json`,
+  `data/learned_rules.json` and `evals/learned.json` (section 12)
+- [X] T022 [US5] `tests/test_resolve.py`: resolve, rerun, tier 1 with no model call
 
 **Checkpoint**: the correction loop works end to end. Commit.
 
@@ -77,10 +77,11 @@
   chain cannot see records cut from the end)
 - [ ] T025 [US6] Owner rehearses with Wi-Fi off, records a 60 second backup video, pushes to GitHub
 
-## Phase 9: US7 Web UI (P3, starts after T022, no later than 15:00, before T025)
+## Phase 9: US7 Web UI (P1, do this before Phase 8: the demo is shown in the web app only)
 
 - [ ] T026 [US7] Local API in `api.py` with `tests/test_api.py` (section 12b)
-- [ ] T027 [US7] React app in `web/`: dashboard, decision detail, exception queue with resolve
+- [ ] T027 [US7] React app in `web/`: dashboard with eval table, decision detail, exception queue
+  with resolve, run and reset buttons
 - [ ] T028 [US7] Serve `web/dist` from `api.py` and check it with Wi-Fi off
 
 ## Dependencies
@@ -90,4 +91,4 @@ key is not ready, do every task except the recording step in T014 and record lat
 
 ## If behind
 
-Cut T026 to T028 first, then the hash chain in T015. Never cut T017 idempotency, T019 or T021.
+Cut README polish first, then the backup video. Never cut T026 to T028, T017 idempotency, T019 or T021.

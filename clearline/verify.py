@@ -6,9 +6,9 @@ from clearline import erp
 from clearline.claims import named_invoices, real_spans, supported_hint, unsupported_refs
 from clearline.customers import resolve
 from clearline.models import (
-    BankTxn, Candidate, Check, Claim, Customer, Reason, Terms, format_cents,
+    BankTxn, Candidate, Check, Claim, Customer, Reason, TaughtMatch, Terms, format_cents,
 )
-from clearline.rules import describe, fits, late_discount, reconcile
+from clearline.rules import describe, fits, late_discount, reconcile, taught_match
 from config import AUTO_LIMIT_CENTS
 
 # When several checks fail, the exception is filed under the first of these that applies.
@@ -47,6 +47,7 @@ def _evidence(txn: BankTxn, claim: Claim) -> list[Check]:
 def check(
     txn: BankTxn, candidate: Candidate, conn: sqlite3.Connection, customers: list[Customer],
     learned: dict[str, list[str]] | None = None, claim: Claim | None = None,
+    taught: list[TaughtMatch] | None = None,
 ) -> list[Check]:
     """Run every check. Nothing here trusts the candidate or the claim."""
     checks: list[Check] = []
@@ -93,7 +94,13 @@ def check(
                 f"{format_cents(txn.amount_cents)} settles it ({how})",
                 "discount window has passed" if late else
                 f"{format_cents(txn.amount_cents)} does not settle {describe(invoices)}"))
-            checks.append(_unique(txn, candidate, conn, customers, learned, claim, payer_ids, terms))
+            rule = taught_match(txn, payer_ids[0], taught or []) if payer_ids else []
+            if rule == candidate.invoice_ids:
+                checks.append(Check(name="unique_fit", passed=True,
+                                    detail="a person chose these for this payer, memo and amount"))
+            else:
+                checks.append(_unique(
+                    txn, candidate, conn, customers, learned, claim, payer_ids, terms))
 
     checks.append(_result(
         "not_applied", not erp.is_applied(conn, txn.id), Reason.POSSIBLE_DUPLICATE,

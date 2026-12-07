@@ -12,6 +12,8 @@ from config import DISCOUNT_RATE
 Terms = Literal["NET30", "2/10N30"]
 Method = Literal["ACH", "WIRE", "CHECK"]
 Outcome = Literal["AUTO", "EXCEPTION"]
+# HUMAN: a person resolved an exception. Only the pipeline can produce AUTO.
+DecidedBy = Literal["AUTO", "EXCEPTION", "HUMAN"]
 
 
 def to_cents(amount: str) -> int:
@@ -84,7 +86,7 @@ class Adjustment(BaseModel):
 class Candidate(BaseModel):
     """What a tier proposes. It is not a decision until verify.py passes it."""
 
-    tier: Literal[0, 1, 2]
+    tier: Literal[0, 1, 2] | None  # None means a person chose
     customer_id: str
     invoice_ids: list[str]
     adjustment: Adjustment | None
@@ -110,7 +112,7 @@ class Check(BaseModel):
 
 class Decision(BaseModel):
     bank_txn_id: str
-    outcome: Outcome
+    outcome: DecidedBy
     tier: int | None
     candidate: Candidate | None
     reason: Reason | None
@@ -118,6 +120,15 @@ class Decision(BaseModel):
     idem_key: str | None
     model_id: str | None
     prompt_version: str | None
+
+
+class TaughtMatch(BaseModel):
+    """A rule learned from a person: this payer, this memo, this amount, these invoices."""
+
+    customer_id: str
+    memo: str
+    amount_cents: int
+    invoice_ids: list[str]
 
 
 class Label(BaseModel):
