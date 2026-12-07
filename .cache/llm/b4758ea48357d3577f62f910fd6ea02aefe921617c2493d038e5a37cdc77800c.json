@@ -1,0 +1,35 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v1",
+  "payload": {
+    "memo": "INV-1040 LESS 2 PCT",
+    "payer_name": "DUNMORE ANALYTICS",
+    "customer_names": [
+      "Alder Ridge Supply Inc",
+      "Bluefin Logistics LLC",
+      "Cedar Hollow Foods Co",
+      "Dunmore Analytics Inc",
+      "Everpine Medical Group",
+      "Falcon Crest Robotics Ltd",
+      "Contoso Labs LLC",
+      "Granite Peak Builders Inc",
+      "Harborview Textiles Corp",
+      "Ironwood Energy Partners",
+      "Juniper Street Media LLC",
+      "Northwind Holdings Inc"
+    ]
+  },
+  "claim": {
+    "invoice_refs": [
+      "INV-1040"
+    ],
+    "po_refs": [],
+    "customer_hint": null,
+    "deduction_reason": "2 PCT",
+    "evidence_spans": [
+      "INV-1040",
+      "2 PCT"
+    ]
+  },
+  "input_tokens": 421
+}

@@ -1,0 +1,35 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v1",
+  "payload": {
+    "memo": "SETTLING INVOICE NO. 1030 FOR NOVEMBER DYE LOT THANKS",
+    "payer_name": "HARBORVIEW TEXTILES",
+    "customer_names": [
+      "Alder Ridge Supply Inc",
+      "Bluefin Logistics LLC",
+      "Cedar Hollow Foods Co",
+      "Dunmore Analytics Inc",
+      "Everpine Medical Group",
+      "Falcon Crest Robotics Ltd",
+      "Contoso Labs LLC",
+      "Granite Peak Builders Inc",
+      "Harborview Textiles Corp",
+      "Ironwood Energy Partners",
+      "Juniper Street Media LLC",
+      "Northwind Holdings Inc"
+    ]
+  },
+  "claim": {
+    "invoice_refs": [
+      "INV-1030"
+    ],
+    "po_refs": [],
+    "customer_hint": "Harborview Textiles Corp",
+    "deduction_reason": null,
+    "evidence_spans": [
+      "INVOICE NO. 1030",
+      "HARBORVIEW TEXTILES"
+    ]
+  },
+  "input_tokens": 432
+}

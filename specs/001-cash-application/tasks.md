@@ -39,8 +39,7 @@
 - [X] T012 [US2] Gemini JSON schema call and claim to candidate in `clearline/extract.py`
   (section 7, spec FR-004)
 - [X] T013 [US2] Mocked tests in `tests/test_extract.py`, including the payload content test
-- [ ] T014 [US2] Wire tier 2 into `clearline/pipeline.py` and record `.cache/llm/` once
-  (wiring done; recording still needs `GEMINI_API_KEY` and `GEMINI_MODEL_ID` in `.env`)
+- [X] T014 [US2] Wire tier 2 into `clearline/pipeline.py` and record `.cache/llm/` once
 
 **Checkpoint**: messy memos match at tier 2 in replay mode. Commit.
 

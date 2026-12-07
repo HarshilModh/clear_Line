@@ -1,0 +1,37 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "scores": [
+    {
+      "cases": "Labeled",
+      "mode": "Rules only",
+      "lines": 34,
+      "wrong_auto": [],
+      "traps": 9,
+      "traps_caught": 9,
+      "should_auto": 25,
+      "correct_auto": 20,
+      "right_reason": 8,
+      "model_lines": 0,
+      "api_calls": 0,
+      "cache_hits": 0,
+      "missing_answers": 0,
+      "average_input_tokens": 0.0
+    },
+    {
+      "cases": "Labeled",
+      "mode": "Rules + model",
+      "lines": 34,
+      "wrong_auto": [],
+      "traps": 9,
+      "traps_caught": 9,
+      "should_auto": 25,
+      "correct_auto": 24,
+      "right_reason": 9,
+      "model_lines": 12,
+      "api_calls": 12,
+      "cache_hits": 0,
+      "missing_answers": 0,
+      "average_input_tokens": 421.2
+    }
+  ]
+}

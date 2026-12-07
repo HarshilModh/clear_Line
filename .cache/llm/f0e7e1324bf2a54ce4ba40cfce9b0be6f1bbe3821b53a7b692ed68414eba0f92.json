@@ -1,0 +1,34 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v1",
+  "payload": {
+    "memo": "PAYMENT INV-9999",
+    "payer_name": "GRANITE PEAK BUILDERS INC",
+    "customer_names": [
+      "Alder Ridge Supply Inc",
+      "Bluefin Logistics LLC",
+      "Cedar Hollow Foods Co",
+      "Dunmore Analytics Inc",
+      "Everpine Medical Group",
+      "Falcon Crest Robotics Ltd",
+      "Contoso Labs LLC",
+      "Granite Peak Builders Inc",
+      "Harborview Textiles Corp",
+      "Ironwood Energy Partners",
+      "Juniper Street Media LLC",
+      "Northwind Holdings Inc"
+    ]
+  },
+  "claim": {
+    "invoice_refs": [
+      "INV-9999"
+    ],
+    "po_refs": [],
+    "customer_hint": null,
+    "deduction_reason": null,
+    "evidence_spans": [
+      "INV-9999"
+    ]
+  },
+  "input_tokens": 422
+}

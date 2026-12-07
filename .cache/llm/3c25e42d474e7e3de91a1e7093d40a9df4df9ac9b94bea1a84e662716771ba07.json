@@ -1,0 +1,32 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "prompt_version": "extract_v1",
+  "payload": {
+    "memo": "NOV SERVICES FOR CONTOSO LABS",
+    "payer_name": "NORTHWIND HLDGS",
+    "customer_names": [
+      "Alder Ridge Supply Inc",
+      "Bluefin Logistics LLC",
+      "Cedar Hollow Foods Co",
+      "Dunmore Analytics Inc",
+      "Everpine Medical Group",
+      "Falcon Crest Robotics Ltd",
+      "Contoso Labs LLC",
+      "Granite Peak Builders Inc",
+      "Harborview Textiles Corp",
+      "Ironwood Energy Partners",
+      "Juniper Street Media LLC",
+      "Northwind Holdings Inc"
+    ]
+  },
+  "claim": {
+    "invoice_refs": [],
+    "po_refs": [],
+    "customer_hint": "Contoso Labs LLC",
+    "deduction_reason": null,
+    "evidence_spans": [
+      "CONTOSO LABS"
+    ]
+  },
+  "input_tokens": 419
+}
