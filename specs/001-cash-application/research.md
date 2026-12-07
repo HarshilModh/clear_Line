@@ -28,3 +28,4 @@
 | The model's claim | Kept on the decision and in the audit record, even when refused | An auditor, and the screen, need to see what was claimed |
 | Demo reset | Renames the audit log instead of deleting it | The log is append-only |
 | Local API safety | Only `127.0.0.1` and `localhost` hosts, and POSTs must be JSON | Another website must not be able to press the buttons |
+| Screen design | Sidebar app shell with a detail panel, adapted from a 21st.dev component into plain CSS, with lucide icons | Owner asked for a product look. No Tailwind or new build tools needed |

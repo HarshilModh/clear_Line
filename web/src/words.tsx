@@ -1,4 +1,4 @@
-// Plain words for the codes the server sends.
+// Plain words for the codes the server sends, and the small pieces every screen uses.
 
 import type { Outcome } from "./api";
 
@@ -28,19 +28,37 @@ export const CHECKS: Record<string, string> = {
   under_limit: "Under the auto limit",
 };
 
-export const TIERS: Record<number, string> = {
-  0: "an exact reference and amount",
-  1: "rules, with no model",
-  2: "the model reading the memo, then code checking it",
-};
+export const money = (cents: number) =>
+  (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function Badge({ outcome, tier, reason }: {
   outcome: Outcome;
   tier: number | null;
   reason: string | null;
 }) {
-  if (outcome === "AUTO") return <span className="badge good">✓ Auto · tier {tier}</span>;
-  if (outcome === "HUMAN") return <span className="badge person">● Resolved by a person</span>;
-  if (outcome === "EXCEPTION") return <span className="badge warn">! {reason}</span>;
-  return <span className="badge idle">Not run</span>;
+  const [tone, text] =
+    outcome === "AUTO"
+      ? ["good", `Auto · tier ${tier}`]
+      : outcome === "HUMAN"
+        ? ["person", "Resolved by a person"]
+        : outcome === "EXCEPTION"
+          ? ["warn", reason ?? "Exception"]
+          : ["idle", "Not run"];
+  return (
+    <span className={`badge ${tone}`}>
+      <span className="dot" aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
+export function Avatar({ name }: { name: string }) {
+  const letters = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("");
+  return (
+    <span className="avatar" aria-hidden="true">
+      {letters}
+    </span>
+  );
 }

@@ -1,6 +1,7 @@
+import { Check as Tick, Minus, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type Check, type Detail, type Resolution } from "./api";
-import { Badge, CHECKS, REASONS, TIERS } from "./words";
+import { Badge, CHECKS, money, REASONS } from "./words";
 
 /** The memo with every quoted piece highlighted. */
 function Memo({ text, quotes }: { text: string; quotes: string[] }) {
@@ -31,11 +32,12 @@ function Checks({ title, checks }: { title: string; checks: Check[] }) {
           return (
             <li key={i} className={state}>
               <span className="icon" aria-label={state}>
-                {state === "pass" ? "✓" : state === "fail" ? "✗" : "–"}
+                {state === "pass" ? <Tick size={12} /> : state === "fail" ? <X size={12} /> :
+                  <Minus size={12} />}
               </span>
               <span>
                 <strong>{CHECKS[check.name] ?? check.name}</strong>
-                <span className="muted"> {check.detail}</span>
+                <span className="muted small block">{check.detail}</span>
               </span>
             </li>
           );
@@ -56,7 +58,7 @@ function ClaimBox({ detail }: { detail: Detail }) {
   ];
   return (
     <div className="claim">
-      <h3>What the model claimed (unverified)</h3>
+      <h3>What the model claimed <span className="tag">unverified</span></h3>
       <dl>
         {said.filter(([, value]) => value).map(([label, value]) => (
           <div key={label}>
@@ -151,23 +153,54 @@ function ResolveForm({ detail, onResolved }: {
               </label>
             ))}
           </div>
-          <p className="muted">
-            Selected {(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} against a
-            payment of {detail.line.amount}. The same checks still run.
+          <p className="muted small">
+            Selected {money(total)} against a payment of {detail.line.amount}. The same checks still
+            run.
           </p>
-          <button className="primary" disabled={busy || chosen.length === 0} onClick={submit}>
+          <button className="button primary" disabled={busy || chosen.length === 0} onClick={submit}>
             Apply this match
           </button>
         </>
       )}
-      {problem && <p className="alert">Refused. {problem}</p>}
+      {problem && <p className="note warn">Refused. {problem}</p>}
     </div>
   );
 }
 
-export default function DetailPanel({ id, version, onChanged }: {
+/** Who proposed, what code found, and what happened. */
+function Journey({ detail, checked }: { detail: Detail; checked: Check[] }) {
+  const proposer = detail.outcome === "HUMAN"
+    ? "A person"
+    : detail.claim
+      ? "The model"
+      : detail.model_id
+        ? "No model answer"
+        : detail.invoice_ids.length
+          ? "Rules"
+          : "Nothing";
+  const passed = checked.filter((c) => c.passed).length;
+  const applied = detail.outcome !== "EXCEPTION";
+  const steps = [
+    ["Proposed by", proposer, ""],
+    ["Checked by code", `${passed} of ${checked.length} passed`, passed < checked.length ? "warn" : "good"],
+    ["Result", applied ? "Written to ledger" : "Sent to a person", applied ? "good" : "warn"],
+  ];
+  return (
+    <ol className="path">
+      {steps.map(([label, value, tone]) => (
+        <li key={label} className={tone}>
+          <span>{label}</span>
+          <strong>{value}</strong>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export default function DetailPanel({ id, version, onClose, onChanged }: {
   id: string;
   version: number;
+  onClose: () => void;
   onChanged: () => void;
 }) {
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -185,95 +218,106 @@ export default function DetailPanel({ id, version, onChanged }: {
     };
   }, [id, version]);
 
-  if (problem) return <aside className="panel detail alert">{problem}</aside>;
-  if (!detail || detail.line.id !== id) return <aside className="panel detail">Loading</aside>;
+  const close = (
+    <button className="icon-button" aria-label="Close" onClick={onClose}>
+      <X size={16} />
+    </button>
+  );
+  if (problem || !detail || detail.line.id !== id) {
+    return (
+      <aside className="drawer">
+        <div className="drawer-head">
+          <span className="muted">{problem || "Loading"}</span>
+          {close}
+        </div>
+      </aside>
+    );
+  }
 
   const { line, checks } = detail;
   // A refused model reading starts with what the rules alone had found.
-  const split = detail.model_id && detail.outcome === "EXCEPTION" && checks.length > 1;
+  const split = Boolean(detail.model_id) && detail.outcome === "EXCEPTION" && checks.length > 1;
   const quotes = [...detail.evidence, ...(detail.claim?.evidence_spans ?? [])];
 
   return (
-    <aside className="panel detail">
-      <div className="detail-head">
-        <h2 className="mono">{line.id}</h2>
-        <Badge outcome={detail.outcome} tier={detail.tier} reason={detail.reason} />
+    <aside className="drawer" aria-label={`Bank line ${line.id}`}>
+      <div className="drawer-head">
+        <div className="drawer-title">
+          <h2 className="mono">{line.id}</h2>
+          <Badge outcome={detail.outcome} tier={detail.tier} reason={detail.reason} />
+        </div>
+        {close}
       </div>
-      <p>
-        <strong>{line.amount}</strong> from <strong>{line.payer}</strong>
-        <span className="muted">
-          {" "}
-          · {line.method} · {line.date}
-        </span>
-      </p>
-      <Memo text={line.memo} quotes={quotes} />
-      {detail.outcome === "AUTO" && detail.tier !== null && (
-        <p>Matched by {TIERS[detail.tier]}.</p>
-      )}
-      {detail.reason && <p className="alert">{REASONS[detail.reason]}. Nothing was written.</p>}
-      {learned?.id === id && (
-        <p className="success">
-          Applied. Learned{" "}
-          {[
-            learned.result.learned_alias && `the bank name “${learned.result.learned_alias}”`,
-            learned.result.learned_rule && "a rule for this payer, memo and amount",
-          ]
-            .filter(Boolean)
-            .join(" and ") || "nothing new"}
-          . On a fresh run it {learned.result.next_run}.
+      <div className="drawer-body">
+        <p className="figure">{line.amount}</p>
+        <p className="muted">
+          <strong className="ink">{line.payer}</strong> · {line.method} · {line.date}
         </p>
-      )}
+        <Memo text={line.memo} quotes={quotes} />
+        {detail.outcome !== "NOT_RUN" && (
+          <Journey detail={detail} checked={split ? checks.slice(1) : checks} />
+        )}
+        {detail.reason && <p className="note warn">{REASONS[detail.reason]}. Nothing was written.</p>}
+        {learned?.id === id && (
+          <p className="note good">
+            Applied. Learned{" "}
+            {[
+              learned.result.learned_alias && `the bank name “${learned.result.learned_alias}”`,
+              learned.result.learned_rule && "a rule for this payer, memo and amount",
+            ]
+              .filter(Boolean)
+              .join(" and ") || "nothing new"}
+            . On a fresh run it {learned.result.next_run}.
+          </p>
+        )}
 
-      {detail.invoices.length > 0 && (
-        <>
-          <h3>{detail.outcome === "EXCEPTION" ? "Proposed, not applied" : "Applied to"}</h3>
-          <table>
-            <tbody>
+        {detail.invoices.length > 0 && (
+          <>
+            <h3>{detail.outcome === "EXCEPTION" ? "Proposed, not applied" : "Applied to"}</h3>
+            <div className="invoices">
               {detail.invoices.map((i) => (
-                <tr key={i.id}>
-                  <td className="mono">{i.id}</td>
-                  <td>{i.customer}</td>
-                  <td className="right">{i.amount}</td>
-                </tr>
+                <div key={i.id}>
+                  <span className="mono strong">{i.id}</span>
+                  <span className="muted">{i.customer}</span>
+                  <span className="right">{i.amount}</span>
+                </div>
               ))}
-            </tbody>
-          </table>
-          {detail.adjustment && (
-            <p className="muted">
-              Adjustment: {detail.adjustment.kind} of {detail.adjustment.amount}
-            </p>
-          )}
-        </>
-      )}
+              {detail.adjustment && (
+                <div>
+                  <span className="mono">Adjustment</span>
+                  <span className="muted">{detail.adjustment.kind}</span>
+                  <span className="right">{detail.adjustment.amount}</span>
+                </div>
+              )}
+            </div>
+          </>
+        )}
 
-      {detail.claim && <ClaimBox detail={detail} />}
-      {split ? (
-        <>
-          <Checks title="What the rules alone found" checks={checks.slice(0, 1)} />
-          <Checks title="Checking the model's claim" checks={checks.slice(1)} />
-        </>
-      ) : (
-        checks.length > 0 && <Checks title="Checks run by code" checks={checks} />
-      )}
+        {detail.claim && <ClaimBox detail={detail} />}
+        {split ? (
+          <>
+            <Checks title="What the rules alone found" checks={checks.slice(0, 1)} />
+            <Checks title="Checking the model's claim" checks={checks.slice(1)} />
+          </>
+        ) : (
+          checks.length > 0 && <Checks title="Checks run by code" checks={checks} />
+        )}
 
-      {detail.resolve && (
-        <ResolveForm
-          key={id}
-          detail={detail}
-          onResolved={(result) => {
-            setLearned({ id, result });
-            onChanged();
-          }}
-        />
-      )}
-      {detail.idem_key && (
-        <p className="fine mono">write key {detail.idem_key.slice(0, 16)}…</p>
-      )}
-      {detail.model_id && (
-        <p className="fine mono">
-          {detail.model_id} · prompt {detail.prompt_version}
-        </p>
-      )}
+        {detail.resolve && (
+          <ResolveForm
+            key={id}
+            detail={detail}
+            onResolved={(result) => {
+              setLearned({ id, result });
+              onChanged();
+            }}
+          />
+        )}
+        <div className="fine mono">
+          {detail.idem_key && <p>write key {detail.idem_key.slice(0, 16)}…</p>}
+          {detail.model_id && <p>{detail.model_id} · prompt {detail.prompt_version}</p>}
+        </div>
+      </div>
     </aside>
   );
 }

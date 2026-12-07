@@ -1,57 +1,22 @@
+import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, type Evaluation, type Row, type Summary } from "./api";
 import DetailPanel from "./Detail";
+import EvaluationPage from "./Evaluation";
+import Lines, { type Filter } from "./Lines";
 import Overview from "./Overview";
-import { Badge } from "./words";
+import Shell, { PAGES, type Page } from "./Shell";
 
-type Tab = "overview" | "lines" | "exceptions";
-type Filter = "all" | "model" | "auto";
-
-function Lines({ rows, selected, onSelect }: {
-  rows: Row[];
-  selected: string | null;
-  onSelect: (id: string) => void;
-}) {
-  if (rows.length === 0) return <section className="panel">Nothing here yet.</section>;
-  return (
-    <section className="panel scroll">
-      <table className="lines">
-        <thead>
-          <tr>
-            <th>Line</th>
-            <th>Payer and memo</th>
-            <th className="right">Amount</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              className={row.id === selected ? "selected" : ""}
-              onClick={() => onSelect(row.id)}
-            >
-              <td>
-                <button className="link mono">{row.id}</button>
-              </td>
-              <td>
-                <div>{row.payer}</div>
-                <div className="muted">{row.memo}</div>
-              </td>
-              <td className="right">{row.amount}</td>
-              <td>
-                <Badge outcome={row.outcome} tier={row.tier} reason={row.reason} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
+const SUBTITLES: Record<Page, string> = {
+  overview:
+    "The model never makes a match. It reads memos, code checks every claim, and anything unverified goes to a person.",
+  lines: "Every incoming payment and what happened to it. Open one to see its checks.",
+  exceptions: "Payments that could not be proven. Nothing was written for any of them.",
+  evaluation: "Scored on labeled cases. One wrong auto-match fails the test suite.",
+};
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [page, setPage] = useState<Page>("overview");
   const [filter, setFilter] = useState<Filter>("all");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -80,12 +45,26 @@ export default function App() {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 7000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   async function act(work: () => Promise<string>) {
     setBusy(true);
     setConfirmReset(false);
+    setMessage("");
     try {
-      setMessage(await work());
+      const said = await work();
       await refresh();
+      setMessage(said);
     } catch (error) {
       setProblem((error as Error).message);
     } finally {
@@ -109,94 +88,69 @@ export default function App() {
     });
   };
 
-  const exceptions = rows.filter((r) => r.outcome === "EXCEPTION");
-  const shown =
-    tab === "exceptions"
-      ? exceptions
-      : rows.filter((r) =>
-          filter === "model" ? r.tier === 2 : filter === "auto" ? r.outcome === "AUTO" : true,
-        );
+  const waiting = rows.filter((r) => r.outcome === "EXCEPTION");
+  const showsLines = page === "lines" || page === "exceptions";
 
   return (
-    <main>
-      <header>
-        <div>
-          <h1>clear_Line</h1>
-          <p className="muted">
-            The model never makes a match. It reads memos, code checks every claim, and anything
-            unverified goes to a person.
-          </p>
+    <Shell
+      page={page}
+      onNavigate={(next) => {
+        setPage(next);
+        setSelected(null);
+      }}
+      waiting={waiting.length}
+      summary={summary}
+      busy={busy}
+      confirmReset={confirmReset}
+      onRun={run}
+      onReset={reset}
+      onBlurReset={() => setConfirmReset(false)}
+    >
+      <div className={showsLines && selected ? "page with-drawer" : "page"}>
+        <div className="page-head">
+          <h1>{PAGES[page].label}</h1>
+          <p className="muted">{SUBTITLES[page]}</p>
         </div>
-        <div className="actions">
-          <button className="primary" disabled={busy} onClick={() => run(false)}>
-            Run
-          </button>
-          <button disabled={busy} onClick={() => run(true)}>
-            Run on fresh ledger
-          </button>
-          <button disabled={busy} onClick={reset} onBlur={() => setConfirmReset(false)}>
-            {confirmReset ? "Click again to reset" : "Reset demo"}
-          </button>
-        </div>
-      </header>
+        {problem && <p className="note warn" role="alert">{problem}</p>}
+        {!summary && !problem && <p className="blank">Loading</p>}
 
-      {summary && (
-        <div className="chips">
-          <span className="chip">
-            {summary.model.mode === "replay" ? "Offline replay" : summary.model.mode} ·{" "}
-            {summary.model.recorded_answers
-              ? `${summary.model.recorded_answers} recorded ${summary.model.model_id} answers`
-              : "no recorded model answers"}
-          </span>
-          <span className={summary.audit.ok ? "chip good-text" : "chip bad-text"}>
-            {summary.audit.ok
-              ? `✓ Audit chain intact · ${summary.audit.records} records`
-              : `✗ Audit chain broken at record ${summary.audit.bad_line}`}
-          </span>
-          <span className="chip">{summary.ledger.decisions} payments in the ledger</span>
-        </div>
+        {page === "overview" && summary && (
+          <Overview
+            summary={summary}
+            report={report}
+            rows={rows}
+            busy={busy}
+            onRun={() => void run(false)}
+            onExceptions={() => setPage("exceptions")}
+          />
+        )}
+        {page === "lines" && (
+          <Lines title="Bank lines" rows={rows} filter={filter} onFilter={setFilter}
+            selected={selected} onSelect={setSelected} />
+        )}
+        {page === "exceptions" && (
+          <Lines title="Exception queue" rows={waiting} selected={selected} onSelect={setSelected} />
+        )}
+        {page === "evaluation" && report && <EvaluationPage report={report} />}
+      </div>
+
+      {showsLines && selected && (
+        <DetailPanel
+          id={selected}
+          version={version}
+          onClose={() => setSelected(null)}
+          onChanged={() => void refresh()}
+        />
       )}
 
-      {message && <p className="success" role="status">{message}</p>}
-      {problem && <p className="alert" role="alert">{problem}</p>}
-
-      <nav>
-        {(["overview", "lines", "exceptions"] as Tab[]).map((name) => (
-          <button
-            key={name}
-            className={tab === name ? "tab on" : "tab"}
-            onClick={() => setTab(name)}
-          >
-            {name === "overview" ? "Overview" : name === "lines" ? "Bank lines" : "Exceptions"}
-            {name === "exceptions" && exceptions.length > 0 && ` (${exceptions.length})`}
+      {message && (
+        <div className="toast" role="status">
+          <span>{message}</span>
+          <button aria-label="Dismiss" onClick={() => setMessage("")}>
+            <X size={14} />
           </button>
-        ))}
-      </nav>
-
-      {tab === "overview" && summary && <Overview summary={summary} report={report} />}
-      {tab !== "overview" && (
-        <>
-          {tab === "lines" && (
-            <div className="filters">
-              {(["all", "auto", "model"] as Filter[]).map((name) => (
-                <button
-                  key={name}
-                  className={filter === name ? "chip on" : "chip"}
-                  onClick={() => setFilter(name)}
-                >
-                  {name === "all" ? "All" : name === "auto" ? "Matched" : "Matched with the model"}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className={selected ? "split" : ""}>
-            <Lines rows={shown} selected={selected} onSelect={setSelected} />
-            {selected && (
-              <DetailPanel id={selected} version={version} onChanged={() => void refresh()} />
-            )}
-          </div>
-        </>
+        </div>
       )}
-    </main>
+    </Shell>
   );
 }
