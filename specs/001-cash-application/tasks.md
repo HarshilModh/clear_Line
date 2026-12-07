@@ -46,9 +46,9 @@
 
 ## Phase 5: US4 Rerun safety and audit (P2, built before the evaluation)
 
-- [ ] T015 [P] [US4] Hash chain and `verify_chain()` in `clearline/audit.py` (section 11)
-- [ ] T016 [US4] Append every decision from `clearline/pipeline.py`
-- [ ] T017 [P] [US4] `tests/test_idempotency.py` and `tests/test_audit_chain.py`
+- [X] T015 [P] [US4] Hash chain and `verify_chain()` in `clearline/audit.py` (section 11)
+- [X] T016 [US4] Append every decision from `clearline/pipeline.py`
+- [X] T017 [P] [US4] `tests/test_idempotency.py` and `tests/test_audit_chain.py`
 
 **Checkpoint**: second run writes nothing. Commit.
 
@@ -73,7 +73,8 @@
 
 - [ ] T023 [US6] `demo.py` running offline from a clean state, including reset of learned aliases
 - [ ] T024 [US6] `README.md` with architecture, results table and honest limits (include: a quoted number is
-  checked, its meaning is not, so "not paying invoice 1026" would pass)
+  checked, its meaning is not, so "not paying invoice 1026" would pass; the audit
+  chain cannot see records cut from the end)
 - [ ] T025 [US6] Owner rehearses with Wi-Fi off, records a 60 second backup video, pushes to GitHub
 
 ## Phase 9: US7 Web UI (P3, starts after T022, no later than 15:00, before T025)

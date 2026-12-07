@@ -13,6 +13,7 @@ from rich.console import Console
 from rich.table import Table
 
 from clearline import claims, erp, loaders, rules, verify
+from clearline.audit import AuditLog
 from clearline.customers import resolve
 from clearline.extract import Extractor
 from clearline.models import (
@@ -114,14 +115,16 @@ def decide(
 
 def run(
     conn: sqlite3.Connection, txns: list[BankTxn], customers: list[Customer],
-    learned: dict[str, list[str]], extractor: Extractor | None = None,
+    learned: dict[str, list[str]], log: AuditLog, extractor: Extractor | None = None,
 ) -> RunResult:
     result = RunResult(decisions=[], skipped=[])
     for txn in txns:
         if erp.is_applied(conn, txn.id):
+            log.skipped(txn)
             result.skipped.append(txn.id)
             continue
         decision = decide(txn, conn, customers, learned, extractor)
+        log.decision(txn, decision)  # recorded first: nothing is booked without a record
         if decision.outcome == "AUTO":
             erp.apply(conn, txn, decision)
         else:
@@ -157,6 +160,7 @@ def report(result: RunResult, txns: list[BankTxn], new_writes: int, console: Con
 def main() -> None:
     parser = argparse.ArgumentParser(description="Match bank lines to open invoices.")
     parser.add_argument("--db", type=Path, default=Path("erp.db"))
+    parser.add_argument("--audit", type=Path, default=Path("audit.jsonl"))
     parser.add_argument("--no-llm", action="store_true", help="rules only")
     parser.add_argument("--fresh", action="store_true", help="start from an unpaid ledger")
     args = parser.parse_args()
@@ -169,7 +173,7 @@ def main() -> None:
     conn = erp.connect(args.db)
     erp.seed(conn, customers, loaders.load_invoices())
     before = erp.counts(conn)["decisions"]
-    result = run(conn, txns, customers, loaders.load_aliases(), extractor)
+    result = run(conn, txns, customers, loaders.load_aliases(), AuditLog(args.audit), extractor)
     report(result, txns, erp.counts(conn)["decisions"] - before, console)
     if extractor:
         stats = extractor.stats

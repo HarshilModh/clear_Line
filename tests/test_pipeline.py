@@ -1,8 +1,11 @@
 """End to end against the labels, rules only and then with a stand-in model."""
 
+from pathlib import Path
+
 import pytest
 
 from clearline import erp, loaders
+from clearline.audit import AuditLog
 from clearline.models import Reason
 from clearline.pipeline import run
 from tests.fakes import FakeExtractor, claim
@@ -21,8 +24,13 @@ def conn(tmp_path):
 
 
 @pytest.fixture
-def decisions(conn):
-    return {d.bank_txn_id: d for d in run(conn, TXNS, CUSTOMERS, {}).decisions}
+def log(tmp_path):
+    return AuditLog(tmp_path / "audit.jsonl")
+
+
+@pytest.fixture
+def decisions(conn, log):
+    return {d.bank_txn_id: d for d in run(conn, TXNS, CUSTOMERS, {}, log).decisions}
 
 
 def test_no_wrong_auto_match(decisions):
@@ -58,10 +66,10 @@ def test_every_trap_is_escalated_with_the_right_reason(decisions):
         assert decisions[txn_id].reason == expected, label.scenario
 
 
-def test_a_second_run_writes_nothing(conn):
-    first = run(conn, TXNS, CUSTOMERS, {})
+def test_a_second_run_writes_nothing(conn, log):
+    first = run(conn, TXNS, CUSTOMERS, {}, log)
     after_first = erp.counts(conn)
-    second = run(conn, TXNS, CUSTOMERS, {})
+    second = run(conn, TXNS, CUSTOMERS, {}, log)
     assert erp.counts(conn) == after_first
     assert all(d.outcome == "EXCEPTION" for d in second.decisions)
     assert len(second.skipped) == sum(d.outcome == "AUTO" for d in first.decisions)
@@ -70,7 +78,10 @@ def test_a_second_run_writes_nothing(conn):
 # --- With the model tier ----------------------------------------------------------------
 
 def decide_all(conn, extractor) -> dict:
-    return {d.bank_txn_id: d for d in run(conn, TXNS, CUSTOMERS, {}, extractor).decisions}
+    """Run every line. The audit log goes next to the database, wherever the test put it."""
+    database = Path(conn.execute("PRAGMA database_list").fetchone()["file"])
+    log = AuditLog(database.with_suffix(".jsonl"))
+    return {d.bank_txn_id: d for d in run(conn, TXNS, CUSTOMERS, {}, log, extractor).decisions}
 
 
 def wrong_matches(decisions: dict) -> list[str]:

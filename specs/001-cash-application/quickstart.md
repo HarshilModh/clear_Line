@@ -19,6 +19,7 @@ uv run python data/generate.py
 | Tests | `uv run pytest` | All pass, no network |
 | Rules only | `uv run python -m clearline.pipeline --db erp.db --no-llm --fresh` | Traps are exceptions |
 | Rerun | `uv run python -m clearline.pipeline --db erp.db` | 0 new writes |
+| Audit chain | `uv run python -m clearline.audit audit.jsonl` | Intact, or the first bad line |
 | Evaluation | `uv run python evals/run_eval.py` | 0 wrong auto-matches in both modes |
 | Correction | `uv run python -m clearline.resolve <txn> --invoice <id> --customer <id>` | Next clean run matches by rule |
 | Offline demo | `LLM_MODE=replay uv run python demo.py` | Runs with Wi-Fi off |

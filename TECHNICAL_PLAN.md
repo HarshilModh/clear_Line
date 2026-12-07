@@ -220,7 +220,7 @@ for txn in bank_txns:
         if not candidates: continue
         if len(candidates) > 1: remember AMBIGUOUS; continue   # tier 2 may only narrow a tie
         checks = verify.check(...)
-        if all pass: erp.apply(...); outcome AUTO; break
+        if all pass: outcome AUTO; break                  # audit first, then erp.apply
         else: remember failed reason; break      # a failed check stops escalation to the model
     if no outcome: exception with the most specific reason seen, else NO_CANDIDATE
     audit.append(decision)
@@ -234,7 +234,9 @@ CLI: `python -m clearline.pipeline --db erp.db --no-llm --fresh`, prints a rich 
 
 ## 11. Audit (clearline/audit.py)
 
-- One JSON object per line in `audit.jsonl`: `ts, bank_txn_id, outcome, tier, reason, checks, invoice_ids, idem_key, model_id, prompt_version, input_hash, prev_hash, hash`.
+- One JSON object per line in `audit.jsonl`: `ts, bank_txn_id, outcome, tier, reason, checks, invoice_ids, adjustment, evidence, idem_key, model_id, prompt_version, input_hash, prev_hash, hash`.
+- The record is appended before the ERP write, so nothing is booked without one.
+- Limit: the chain cannot see records cut from the end, or a file rebuilt from scratch.
 - `hash = sha256(prev_hash + canonical_json(record_without_hash))`, where canonical = `json.dumps(sort_keys=True, separators=(",", ":"))`. First record uses `prev_hash = "0" * 64`.
 - `verify_chain(path) -> (ok, first_bad_line)`. Demo: edit one line by hand, show verify_chain catches it.
 
