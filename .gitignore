@@ -8,6 +8,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.db
-audit.jsonl
+audit*.jsonl
 web/node_modules/
 web/dist/

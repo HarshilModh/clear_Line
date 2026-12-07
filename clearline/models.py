@@ -120,6 +120,7 @@ class Decision(BaseModel):
     idem_key: str | None
     model_id: str | None
     prompt_version: str | None
+    claim: Claim | None = None  # what the model said, kept even when it is refused
 
 
 class TaughtMatch(BaseModel):

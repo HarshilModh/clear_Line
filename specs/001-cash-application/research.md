@@ -25,3 +25,6 @@
 | A person's decision | Recorded as `HUMAN` with no tier | It must never count as an auto-match |
 | When an alias is not enough | Save a rule for that exact payer, memo and amount | `CLAUDE.md` allows "or a rule". Narrow rules cannot spread to other payments |
 | A learned large payment | Still goes to a person next time | A correction never raises the auto limit |
+| The model's claim | Kept on the decision and in the audit record, even when refused | An auditor, and the screen, need to see what was claimed |
+| Demo reset | Renames the audit log instead of deleting it | The log is append-only |
+| Local API safety | Only `127.0.0.1` and `localhost` hosts, and POSTs must be JSON | Another website must not be able to press the buttons |

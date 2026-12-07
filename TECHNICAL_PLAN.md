@@ -251,7 +251,7 @@ CLI: `python -m clearline.pipeline --db erp.db --no-llm --fresh`, prints a rich 
 
 ## 12b. API and web UI (api.py, web/)
 
-- FastAPI: `GET /summary`, `GET /decisions`, `GET /decisions/{bank_txn_id}`, `GET /exceptions`, `POST /exceptions/{bank_txn_id}/resolve`, `POST /run`, `POST /reset` (clean ledger and forget learned fixes), `GET /eval`, `GET /audit/verify`.
+- FastAPI: All under `/api`: `GET /summary` (includes the audit chain check), `GET /decisions`, `GET /decisions/{bank_txn_id}`, `GET /exceptions`, `POST /exceptions/{bank_txn_id}/resolve`, `POST /run`, `POST /reset` (clean ledger, forget learned fixes, set the old audit log aside), `GET /eval` (always replay).
 - The API holds no matching logic. Resolve calls the same function as `clearline.resolve`. It binds to 127.0.0.1 only.
 - React + TypeScript + Vite in `web/`. Three screens: dashboard, decision detail with checks and evidence, exception queue.
 - No CDN fonts or scripts. FastAPI serves `web/dist`, so the demo is one process with no network.

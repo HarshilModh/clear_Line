@@ -58,6 +58,7 @@ class AuditLog:
             "idem_key": decision.idem_key,
             "model_id": decision.model_id,
             "prompt_version": decision.prompt_version,
+            "claim": data["claim"],
             "input_hash": input_hash(txn),
         })
 

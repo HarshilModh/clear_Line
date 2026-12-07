@@ -62,7 +62,7 @@ def _model_tier(
 ) -> Decision:
     """Tier 2. The model reads the memo; code proposes from its claims and verifies."""
     answer = extractor.extract(txn, [c.name for c in customers])
-    stamp = {"model_id": answer.model_id, "prompt_version": PROMPT_VERSION}
+    stamp = {"model_id": answer.model_id, "prompt_version": PROMPT_VERSION, "claim": answer.claim}
     if answer.claim is None:
         failed = _no("model", Reason.MODEL_UNAVAILABLE, answer.error or "no answer")
         decision = _exception(txn, [why, failed])

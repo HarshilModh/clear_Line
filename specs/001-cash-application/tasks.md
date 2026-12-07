@@ -78,10 +78,11 @@
 
 ## Phase 9: US7 Web UI (P1, do this before Phase 8: the demo is shown in the web app only)
 
-- [ ] T026 [US7] Local API in `api.py` with `tests/test_api.py` (section 12b)
-- [ ] T027 [US7] React app in `web/`: dashboard with eval table, decision detail, exception queue
+- [X] T026 [US7] Local API in `api.py` with `tests/test_api.py` (section 12b)
+- [X] T027 [US7] React app in `web/`: dashboard with eval table, decision detail, exception queue
   with resolve, run and reset buttons
-- [ ] T028 [US7] Serve `web/dist` from `api.py` and check it with Wi-Fi off
+- [ ] T028 [US7] Serve `web/dist` from `api.py` and check it with Wi-Fi off (served, and every
+  request stays on localhost; the owner still has to try it with Wi-Fi off)
 
 ## Dependencies
 
