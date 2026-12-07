@@ -105,6 +105,7 @@ class Check(BaseModel):
     name: str
     passed: bool
     detail: str
+    reason: Reason | None = None  # set when this failure explains the exception
 
 
 class Decision(BaseModel):

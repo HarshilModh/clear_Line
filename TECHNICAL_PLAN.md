@@ -151,7 +151,7 @@ Regexes (case-insensitive):
 `tier1(txn, pool, today) -> list[Candidate]`
 - Search all combinations of 1 to 4 open invoices in the pool (`itertools.combinations`; pools are small).
 - A combination fits if the amount equals: the exact open sum; or the discounted sum, with every invoice in the window and customer terms 2/10N30; or the open sum minus a fee where 0 < fee <= FEE_MAX and method is WIRE.
-- If regex refs exist, only consider combinations that include them.
+- If regex refs exist, only the combination of exactly those invoices is considered. Extra money is never spread onto an invoice the memo did not name.
 - Return ALL fitting candidates. The caller treats more than one as AMBIGUOUS.
 - Also record "near misses" for exception reasons: discount math fits but outside the window -> UNEARNED_DISCOUNT; refs found but amount off -> AMOUNT_MISMATCH; ref points at a PAID invoice -> POSSIBLE_DUPLICATE.
 
@@ -192,7 +192,7 @@ Prompt (extract_v1.md) rules to include: only report what the memo says; copy ev
 
 ## 9. Verification (clearline/verify.py)
 
-`check(txn, candidate, claim | None, conn, cfg) -> list[Check]`, run on every candidate from every tier:
+`check(txn, candidate, conn, customers, learned, claim=None) -> list[Check]`, run on every candidate from every tier. Claim reading (quoted numbers, spoken numbers, customer hints) is in `claims.py`:
 
 | Check | Fails as |
 | --- | --- |

@@ -2,8 +2,8 @@
 
 | Topic | Decision | Why |
 | --- | --- | --- |
-| A tie at tier 1 | Record `AMBIGUOUS` and still try tier 2, which may only narrow the choice | Rules can only miss a reference when two invoices tie, so stopping would mean the messy memo cases never reach the model. Proposed, owner to confirm before Phase 3 |
-| Evidence must support the claim | The quoted text must contain the claimed number (digits or words) or customer name | A real but unrelated quote would otherwise let the model choose between two equal invoices. Proposed, owner to confirm before Phase 3 |
+| A tie at tier 1 | Record `AMBIGUOUS` and still try tier 2, which may only narrow the choice | Rules can only miss a reference when two invoices tie, so stopping would mean the messy memo cases never reach the model. Confirmed by owner 2026-12-07 |
+| Evidence must support the claim | The quoted text must contain the claimed number (digits or words) or customer name | A real but unrelated quote would otherwise let the model choose between two equal invoices. Confirmed by owner 2026-12-07 |
 | Model provider | Gemini API, not Bedrock | Owner's choice, 2026-12-07 |
 | Web UI | React replaces the optional Streamlit view, built after the core | Owner's choice. First thing cut if behind |
 | Jev (TypeSafe AI) | Not part of the design yet | It cannot extract text, only pick, score or answer yes or no. Owner has not decided |
@@ -13,7 +13,8 @@
 | Customer hint from the model | May narrow, never proves ownership (spec FR-004) | A memo must not be able to choose whose invoices get paid |
 | Parent and subsidiary | A payer may settle its own, its parent's and its subsidiaries' invoices, never a sister company's | Covers "parent pays for subsidiary" and the parent rule in `CLAUDE.md` |
 | Fuzzy name scorer | `token_sort_ratio` instead of `token_set_ratio` | The planned scorer gave "SUPPLY" 100 against "Alder Ridge Supply", which is guessing |
-| Uniqueness with references | Judged among combinations that include the named invoices | Otherwise a named invoice looks ambiguous |
+| Memo names invoices | Only exactly those invoices may be paid | Stricter than the plan: an overpayment equal to another invoice must not be auto-applied to it |
+| Unquoted customer hint | Ignored, not treated as a failure | Models tend to infer it from the payer name. Ignoring it only leaves the choice wider |
 | "less CM-22" | Open balance is already net of the credit | No new adjustment type |
 | Reason codes in rules-only mode | Traps only need to be escalated | The invented-invoice reason needs the model |
 | Learned aliases | Evaluation uses the original aliases; learned cases are their own row | Otherwise resolving the unknown-payer trap would fail the gate |

@@ -24,10 +24,10 @@
 
 ## Phase 3: US1 Match or escalate (P1, minimum demo)
 
-- [ ] T006 [US1] Tiers 0 and 1 with near misses in `clearline/rules.py` (section 6)
-- [ ] T007 [US1] Rule tests in `tests/test_rules.py` (section 15)
-- [ ] T008 [US1] The checks in `clearline/verify.py` with `tests/test_verify.py` (section 9)
-- [ ] T009 [US1] Per-line orchestration, reason priority, `--no-llm` and rich table in
+- [X] T006 [US1] Tiers 0 and 1 with near misses in `clearline/rules.py` (section 6)
+- [X] T007 [US1] Rule tests in `tests/test_rules.py` (section 15)
+- [X] T008 [US1] The checks in `clearline/verify.py` with `tests/test_verify.py` (section 9)
+- [X] T009 [US1] Per-line orchestration, reason priority, `--no-llm` and rich table in
   `clearline/pipeline.py` (section 10)
 
 **Checkpoint**: rules-only run escalates all 9 traps. Commit.
@@ -72,7 +72,8 @@
 ## Phase 8: US6 Demo and polish (P3)
 
 - [ ] T023 [US6] `demo.py` running offline from a clean state, including reset of learned aliases
-- [ ] T024 [US6] `README.md` with architecture, results table and honest limits
+- [ ] T024 [US6] `README.md` with architecture, results table and honest limits (include: a quoted number is
+  checked, its meaning is not, so "not paying invoice 1026" would pass)
 - [ ] T025 [US6] Owner rehearses with Wi-Fi off, records a 60 second backup video, pushes to GitHub
 
 ## Phase 9: US7 Web UI (P3, starts after T022, no later than 15:00, before T025)

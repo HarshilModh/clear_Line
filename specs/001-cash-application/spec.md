@@ -139,8 +139,7 @@ exception.
   evidence is real text in the memo and supports the claim; invoices exist, are open and belong to the payer's corporate
   group; amounts reconcile; no other combination fits; the line is not already applied; the amount
   is under 50,000.00.
-- **FR-003**: When a memo names invoices, uniqueness MUST be judged only among combinations that
-  include all named invoices.
+- **FR-003**: When a memo names invoices, only exactly those invoices MAY be paid by it.
 - **FR-004**: The invoice owner MUST be tied to the payer name the bank shows (by name or alias).
   A customer hint from the model MAY narrow the choices but MUST NOT establish ownership.
 - **FR-005**: A failed check MUST stop the line. A tie (more than one fit) is not a failed check: the

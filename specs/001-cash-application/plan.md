@@ -61,10 +61,10 @@ section 7. Command line shapes are sections 10 and 12. API routes are section 12
 config.py
 demo.py
 data/        generate.py, CSVs, labels.json, aliases.json
-clearline/   models, loaders, erp, customers, rules, verify, pipeline, extract, cache, audit, resolve
+clearline/   models, loaders, erp, customers, rules, claims, verify, pipeline, extract, cache, audit, resolve
 prompts/     extract_v1.md
 evals/       run_eval.py, holdout.json, learned.json
-tests/       test_generate, test_erp, test_customers, test_rules, test_verify, test_extract, test_idempotency,
+tests/       test_generate, test_erp, test_customers, test_rules, test_verify, test_pipeline, test_extract, test_idempotency,
              test_audit_chain, test_resolve, test_eval_gate, test_api
 .cache/llm/  recorded model answers, committed
 api.py       local API for the UI
