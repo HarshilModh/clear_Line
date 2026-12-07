@@ -37,7 +37,7 @@ export default function App() {
       setVersion((v) => v + 1);
       setProblem("");
     } catch (error) {
-      setProblem(`Cannot reach the server. ${(error as Error).message}`);
+      setProblem((error as Error).message);
     }
   }, []);
 

@@ -125,7 +125,12 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
         },
-  );
+  ).catch(() => {
+    // fetch only fails like this when nothing answers at all.
+    throw new Error(
+      "The app server is not running. Start it with: uv run --offline python demo.py",
+    );
+  });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
     throw new Error(
