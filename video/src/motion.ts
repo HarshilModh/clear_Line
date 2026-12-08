@@ -1,7 +1,13 @@
 import type { CSSProperties } from "react";
-import { Easing, interpolate, spring } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame } from "remotion";
 
 export const FPS = 30;
+
+/** Scenes run this much slower than the film, so there is time to read. */
+export const SLOW = 1.1;
+
+/** A scene's own clock: the film's frames, slowed. Every scene constant counts in these. */
+export const useFrame = () => useCurrentFrame() / SLOW;
 export const ease = Easing.bezier(0.22, 1, 0.36, 1);
 export const glide = Easing.bezier(0.45, 0, 0.2, 1);
 

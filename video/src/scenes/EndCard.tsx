@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { fadeUp, glide, pop, popStyle, ramp, typed } from "../motion";
+import { AbsoluteFill } from "remotion";
+import { fadeUp, glide, pop, popStyle, ramp, typed, useFrame } from "../motion";
 import Logo, { Wordmark } from "../parts/Logo";
 import { type Duck, Sfx } from "../parts/Sound";
 import { INK, Marker, MUTED } from "../parts/Text";
@@ -8,7 +8,8 @@ import { INK, Marker, MUTED } from "../parts/Text";
 const URL = "clearline-demo.onrender.com";
 const REPO = "github.com/HarshilModh/clear_Line";
 
-export const LENGTH = 174;
+export const HOLD = 30;
+export const LENGTH = 162;
 const LOGO = 4;
 const TAGLINE = 30;
 const CTA = 62;
@@ -17,7 +18,7 @@ const REPO_AT = 92;
 export const DUCK: Duck = [[0, 40]];
 
 export default function EndCard() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 40, color: INK }}>
       <div style={{ display: "flex", alignItems: "center", gap: 34 }}>

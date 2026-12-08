@@ -1,6 +1,6 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { rows } from "../data";
-import { fadeUp, glide, pop, ramp } from "../motion";
+import { fadeUp, glide, pop, ramp, useFrame } from "../motion";
 import Logo, { Wordmark } from "../parts/Logo";
 import { type Duck, Sfx } from "../parts/Sound";
 import { MUTED } from "../parts/Text";
@@ -10,6 +10,7 @@ const PICKED = ["BNK-0022", "BNK-0010", "BNK-0031", "BNK-0001", "BNK-0004", "BNK
 const FROM = [[-640, -330], [560, -370], [-700, 60], [660, 20], [-480, 340], [470, 330],
   [-110, -420], [90, 420], [-820, -140], [790, -170]];
 
+export const HOLD = 36;
 export const LENGTH = 108;
 const LOGO = 36;
 const CLOSED = 70;
@@ -17,7 +18,7 @@ export const DUCK: Duck = [[CLOSED - 4, CLOSED + 26]];
 
 /** Real memos gather and become the mark. */
 export default function Reveal() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const apart = 1 - ramp(frame, CLOSED - 24, CLOSED, glide);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>

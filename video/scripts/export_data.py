@@ -18,7 +18,7 @@ from clearline.audit import verify_chain  # noqa: E402
 from clearline.extract import Extractor  # noqa: E402
 from clearline.resolve import Memory  # noqa: E402
 
-LINES = ["BNK-0022", "BNK-0024", "BNK-0031", "BNK-0033"]
+LINES = ["BNK-0001", "BNK-0013", "BNK-0015", "BNK-0022", "BNK-0024", "BNK-0031", "BNK-0033"]
 
 
 def main() -> None:

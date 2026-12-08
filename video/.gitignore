@@ -5,3 +5,5 @@ public/fonts/
 public/icons/
 # Synthesised by npm run audio (scripts/make_audio.py)
 public/audio/*.wav
+# The opened window as a picture for the Genie effect, made by npm run window
+public/images/

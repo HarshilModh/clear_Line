@@ -1,15 +1,15 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, scores } from "../data";
-import { fadeUp, glide, ramp } from "../motion";
+import { fadeUp, glide, ramp, useFrame } from "../motion";
 import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Marker, MUTED, Title } from "../parts/Text";
 
-export const LENGTH = 150;
+export const LENGTH = 144;
 const COUNT = [28, 100] as const;
 export const DUCK: Duck = [[COUNT[1] - 2, COUNT[1] + 24]];
 
 export default function Results() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const grow = ramp(frame, COUNT[0], COUNT[1], glide);
   return (
     <AbsoluteFill>

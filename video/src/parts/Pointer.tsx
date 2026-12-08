@@ -1,5 +1,5 @@
-import { interpolate, useCurrentFrame } from "remotion";
-import { glide, ramp } from "../motion";
+import { interpolate } from "remotion";
+import { glide, ramp, useFrame } from "../motion";
 
 export interface Stop {
   at: number;
@@ -14,7 +14,7 @@ export default function Pointer({ stops, clicks = [], holds = [], size = 1 }: {
   holds?: [number, number][];
   size?: number;
 }) {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const next = stops.findIndex((s) => s.at > frame);
   const b = next === -1 ? stops[stops.length - 1] : stops[Math.max(next, 0)];
   const a = next === -1 ? b : stops[Math.max(next - 1, 0)];

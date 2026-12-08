@@ -1,24 +1,24 @@
 import { Play } from "lucide-react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data } from "../data";
-import { fadeUp, pop } from "../motion";
+import { fadeUp, pop, useFrame } from "../motion";
 import { Stage } from "../parts/Bits";
 import Pointer from "../parts/Pointer";
 import { type Duck, Sfx } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
 
 const CLICKS = [30, 66];
-export const LENGTH = 108;
+export const LENGTH = 102;
 export const DUCK: Duck = [];
 
 export default function Rerun() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const last = [...CLICKS].reverse().find((c) => frame >= c);
   const pulse = last === undefined ? 1 : 1 + 0.07 * Math.max(0, 1 - pop(frame, last));
   return (
     <AbsoluteFill>
       <Caption kicker="Idempotent writes"
-        sub="Each write has a key made from the bank line, the invoices and the amounts. The ledger refuses it twice.">
+        sub="Every write has a unique key. The ledger refuses repeats.">
         Run it again.<br />
         <Marker at={48}>Nothing doubles.</Marker>
       </Caption>
@@ -37,7 +37,7 @@ export default function Rerun() {
         </div>
         <Pointer size={0.65}
           stops={[{ at: 0, x: 400, y: 290 }, { at: 26, x: 240, y: 196 }, { at: 74, x: 240, y: 196 },
-            { at: 96, x: 370, y: 300 }]}
+            { at: 90, x: 370, y: 300 }]}
           clicks={CLICKS} />
       </Stage>
       <Sfx at={0} name="whoosh2" volume={0.35} />

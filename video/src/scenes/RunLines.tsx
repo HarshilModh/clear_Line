@@ -1,6 +1,6 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data } from "../data";
-import { fadeUp, glide, ramp } from "../motion";
+import { fadeUp, glide, ramp, useFrame } from "../motion";
 import AppWindow, { HEIGHT, WIDTH } from "../parts/AppWindow";
 import Pointer from "../parts/Pointer";
 import { type Duck, Sfx } from "../parts/Sound";
@@ -16,7 +16,7 @@ const LIT_AT = Array.from({ length: 80 }, (_, f) => CLICK + f)
 export const DUCK: Duck = [[TOAST - 2, TOAST + 24]];
 
 export default function RunLines() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const fill = frame < CLICK + 4 ? 0 : Math.max(0.04, ramp(frame, CLICK + 4, CLICK + 52, glide));
   const closer = ramp(frame, 100, 150, glide);
   return (
@@ -37,7 +37,6 @@ export default function RunLines() {
           {data.firstRun.new_writes} new ledger writes.
         </div>
       </div>
-      <Sfx at={0} name="whoosh" volume={0.35} />
       <Sfx at={CLICK} name="click" volume={0.9} />
       {LIT_AT.map((at, i) => <Sfx key={at} at={at} name={`bit${(i % 3) + 1}` as "bit1"} volume={0.55} />)}
       <Sfx at={TOAST} name="chime" volume={0.75} />

@@ -1,7 +1,7 @@
 import { Link2 } from "lucide-react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data } from "../data";
-import { fadeUp, popStyle, ramp, typed } from "../motion";
+import { fadeUp, popStyle, ramp, typed, useFrame } from "../motion";
 import { Stage } from "../parts/Bits";
 import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -17,13 +17,13 @@ export const DUCK: Duck = [[BROKEN - 2, BROKEN + 26]];
 const COMMAND = "python -m clearline.audit audit.jsonl";
 
 export default function Audit() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const bad = data.forgedBreaksAt! - 1;
   const command = typed(COMMAND, frame, TYPE_AT, RATE);
   return (
     <AbsoluteFill>
       <Caption kicker="Audit trail"
-        sub="Each record holds the hash of the one before it. Edit one, and the check names the line.">
+        sub="Each record holds the previous one's hash. Edit one, and it shows.">
         Every decision<br />is on <Marker at={30}>a chain.</Marker>
       </Caption>
       <Stage width={560} scale={1.5} style={{ gap: 8 }}>

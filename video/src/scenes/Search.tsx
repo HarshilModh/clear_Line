@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import type { CSSProperties } from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { fadeUp, popStyle, ramp } from "../motion";
+import { AbsoluteFill } from "remotion";
+import { fadeUp, popStyle, ramp, useFrame } from "../motion";
 import { Stage } from "../parts/Bits";
 import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -37,13 +37,13 @@ function Row({ label, value, fill, tint, style }: {
 }
 
 export default function Search() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const every = ramp(frame, COUNT[0], COUNT[1], (t) => t);
   const pruned = frame >= PRUNED;
   return (
     <AbsoluteFill>
       <Caption kicker="Invoice search"
-        sub="Tier 1 looks for any group of up to 4 open invoices that explains a payment. Groups that cannot fit are skipped early.">
+        sub="Same answers as trying every group, in a fraction of the time.">
         Big ledgers<br />stay <Marker at={PRUNED + 4}>fast.</Marker>
       </Caption>
       <Stage width={540} scale={1.5} style={{ gap: 14 }}>

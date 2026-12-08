@@ -2,6 +2,7 @@
 // The files are made by scripts/make_audio.py.
 
 import { Audio, Sequence, staticFile } from "remotion";
+import { SLOW } from "../motion";
 
 export type Effect =
   | "click" | "pop" | "chime" | "thud" | "blip" | "swell" | "sting" | "whoosh" | "whoosh2"
@@ -10,10 +11,10 @@ export type Effect =
 /** Ranges of a scene's own frames where the music steps back. */
 export type Duck = [number, number][];
 
-/** One effect at a frame of the scene. */
+/** One effect at a frame of the scene's own (slowed) clock. */
 export function Sfx({ at, name, volume = 1 }: { at: number; name: Effect; volume?: number }) {
   return (
-    <Sequence from={Math.round(at)} layout="none" name={name}>
+    <Sequence from={Math.round(at * SLOW)} layout="none" name={name}>
       <Audio src={staticFile(`audio/${name}.wav`)} volume={volume} />
     </Sequence>
   );

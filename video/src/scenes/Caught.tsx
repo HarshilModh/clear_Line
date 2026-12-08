@@ -1,7 +1,7 @@
 import { Check, X } from "lucide-react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, row } from "../data";
-import { dollars, fadeUp, popStyle, ramp } from "../motion";
+import { dollars, fadeUp, popStyle, ramp, useFrame } from "../motion";
 import { CheckRow, Stage } from "../parts/Bits";
 import { type Duck, Sfx } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -20,13 +20,13 @@ const HELD = 106;
 export const DUCK: Duck = [[HELD - 2, HELD + 26]];
 
 export default function Caught() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const [before, after] = line.memo.split(quotes[0]);
   const mark = ramp(frame, MARK, MARK + 18);
   return (
     <AbsoluteFill>
       <Caption kicker="From the real recorded answers"
-        sub="It quoted the payer's name as if the memo said it. It does not.">
+        sub="It quoted words that are not in the memo.">
         The model slipped.<br />
         <Marker at={REFUSED + 6}>Code caught it.</Marker>
       </Caption>

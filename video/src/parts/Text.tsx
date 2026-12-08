@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useCurrentFrame } from "remotion";
-import { fadeUp, ramp } from "../motion";
+import { fadeUp, ramp, useFrame } from "../motion";
 
 export const INK = "#0d1714";
 export const MUTED = "#61706a";
@@ -12,7 +11,7 @@ export function Marker({ at, children, color = "#8ff0ca" }: {
   children: ReactNode;
   color?: string;
 }) {
-  const p = ramp(useCurrentFrame(), at, at + 16);
+  const p = ramp(useFrame(), at, at + 16);
   return (
     <span style={{ position: "relative", whiteSpace: "nowrap", display: "inline-block" }}>
       <span
@@ -34,7 +33,7 @@ export function Caption({ kicker, children, sub, style }: {
   sub?: string;
   style?: CSSProperties;
 }) {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   return (
     <div style={{ position: "absolute", left: 130, top: 0, bottom: 0, width: 620, display: "flex",
       flexDirection: "column", justifyContent: "center", gap: 26, color: INK, ...style }}>
@@ -49,7 +48,8 @@ export function Caption({ kicker, children, sub, style }: {
         {children}
       </div>
       {sub && (
-        <div style={{ ...fadeUp(frame, 18), fontSize: 28, lineHeight: 1.45, color: MUTED }}>{sub}</div>
+        <div style={{ ...fadeUp(frame, 18), fontSize: 28, lineHeight: 1.45, color: MUTED,
+          textWrap: "balance" }}>{sub}</div>
       )}
     </div>
   );
@@ -57,7 +57,7 @@ export function Caption({ kicker, children, sub, style }: {
 
 /** A centred title above a screen. */
 export function Title({ children }: { children: ReactNode }) {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   return (
     <div style={{ ...fadeUp(frame, 4), position: "absolute", top: 54, left: 0, right: 0,
       textAlign: "center", fontSize: 56, fontWeight: 730, letterSpacing: "-0.035em", color: INK }}>

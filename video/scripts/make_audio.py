@@ -5,23 +5,51 @@ sound is our own work and the same on every run. Needs numpy and scipy.
 
     python3 scripts/make_audio.py
 
-Music: an ambient pad and a soft plucked pulse in F major at 100 BPM, 60 seconds,
-levelled to -19 LUFS (ITU-R BS.1770). Its sections follow the scene starts in
-src/Root.tsx. Effects are peak-limited below the music's own peak.
+Music: an ambient pad and a soft plucked pulse in F major at 100 BPM, as long as the film,
+levelled to -19 LUFS (ITU-R BS.1770). Its sections follow the scene starts, which are read
+from src/Root.tsx and the scene files, so run this again after retiming a scene. Effects are
+peak-limited below the music's own peak.
 """
 
+import math
+import re
 from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 SR = 48_000
-OUT = Path(__file__).resolve().parent.parent / "public" / "audio"
+VIDEO = Path(__file__).resolve().parent.parent
+OUT = VIDEO / "public" / "audio"
+SRC = VIDEO / "src"
 rng = np.random.default_rng(7)
 
 BEAT = 0.6  # 100 BPM
 EIGHTH = BEAT / 2
-LENGTH = 60.5  # the film is 60.0 s; Root cuts the rest
+BAR = 4 * BEAT
+
+
+def scene_starts() -> tuple[dict[str, float], float]:
+    """Each scene's start and the film's length in seconds, worked out as src/Root.tsx does."""
+    root = (SRC / "Root.tsx").read_text()
+    motion = (SRC / "motion.ts").read_text()
+    slow = float(re.search(r"export const SLOW = ([\d.]+);", motion).group(1))
+    fps = int(re.search(r"export const FPS = (\d+);", motion).group(1))
+    overlap = int(re.search(r"const OVERLAP = (\d+);", root).group(1))
+    hold = int(re.search(r"const HOLD = (\d+);", root).group(1))
+    starts, at = {}, 0
+    for name in re.findall(r'^  \["(\w+)", \w+\],$', root, re.M):
+        scene = (SRC / "scenes" / f"{name}.tsx").read_text()
+        length = int(re.search(r"export const LENGTH = (\d+);", scene).group(1))
+        own = re.search(r"export const HOLD = (\d+);", scene)
+        frames = math.floor(length * slow + 0.5) + (int(own.group(1)) if own else hold)
+        starts[name] = at / fps
+        at += frames - overlap
+    return starts, (at + overlap) / fps
+
+
+STARTS, FILM = scene_starts()
+LENGTH = FILM + 0.6  # Root cuts the rest
 
 
 def hz(midi: float) -> float:
@@ -100,21 +128,38 @@ CHORDS = {
 }
 ROOT = {"Fmaj7": 41, "Am7": 45, "Dm9": 38, "Bbmaj7": 46, "Gm7": 43, "Csus": 36, "Fmaj9": 41}
 
-# (start in seconds, chord). Times sit on the eighth-note grid near each scene start:
-# Launch 5.6, Reveal 9.4, RunLines 12.6, ModelReads 17.2, CodeChecks 22.0, Injection 26.0,
-# Caught 30.0, Results 34.2, Learns 38.8, Rerun 43.8, Audit 47.0, Search 51.0, EndCard 54.2.
-PROGRESSION = [
-    (0.0, "Fmaj7"), (2.4, "Am7"), (4.8, "Dm9"), (7.2, "Bbmaj7"),
-    (9.6, "Fmaj7"), (12.0, "Am7"), (14.4, "Dm9"), (16.8, "Bbmaj7"),
-    (19.2, "Fmaj7"), (21.6, "Am7"), (24.0, "Bbmaj7"),
-    (26.1, "Gm7"), (28.5, "Dm9"), (30.0, "Bbmaj7"), (32.1, "Csus"),
-    (34.2, "Fmaj7"), (36.6, "Am7"), (39.0, "Dm9"), (41.4, "Bbmaj7"),
-    (43.8, "Fmaj7"), (46.2, "Am7"), (48.6, "Gm7"), (51.0, "Bbmaj7"), (52.8, "Csus"),
-    (54.3, "Fmaj9"),
-]
+def grid(time: float) -> float:
+    """The nearest eighth note."""
+    return round(round(time / EIGHTH) * EIGHTH, 6)
 
-# Sections: when the pulse plays, how bright the pad is, and whether the soft kick runs.
-PULSE_ON, TENSE, FULL, RESOLVE = 9.6, 26.1, 34.2, 54.3
+
+# Sections: the pulse comes in as the app window lands (RunLines), the music turns minor for
+# the traps (Injection), lifts for the results (Results) and resolves on the end card.
+PULSE_ON = grid(STARTS["RunLines"])
+TENSE = grid(STARTS["Injection"])
+FULL = grid(STARTS["Results"])
+RESOLVE = grid(STARTS["EndCard"])
+
+
+def section(start: float, end: float, cycle: list[str], lead: bool = True) -> list[tuple[float, str]]:
+    """Chords every bar from start, and a Csus that leans into the next section."""
+    chords, time, k = [], start, 0
+    while time < end - 1.2:
+        chords.append((round(time, 6), cycle[k % len(cycle)]))
+        time, k = round(time + BAR, 6), k + 1
+    if lead:
+        at = grid(end - 1.8)
+        chords = [c for c in chords if c[0] < at - 0.6] + [(at, "Csus")]
+    return chords
+
+
+PROGRESSION = (
+    section(0.0, PULSE_ON, ["Fmaj7", "Am7", "Dm9", "Bbmaj7"])
+    + section(PULSE_ON, TENSE, ["Fmaj7", "Am7", "Dm9", "Bbmaj7"], lead=False)
+    + section(TENSE, FULL, ["Gm7", "Dm9", "Bbmaj7"])
+    + section(FULL, RESOLVE, ["Fmaj7", "Am7", "Dm9", "Bbmaj7", "Fmaj7", "Am7", "Gm7", "Bbmaj7"])
+    + [(RESOLVE, "Fmaj9")]
+)
 
 
 def chord_at(time: float) -> str:
@@ -365,6 +410,8 @@ def main() -> None:
     track *= gain
     music_peak = float(np.max(np.abs(track)))
     write("music", track, music_peak)
+    print("scenes:", ", ".join(f"{name} {start:.1f}" for name, start in STARTS.items()),
+          f"| film {FILM:.1f} s")
     print(f"music: {lufs(track):.1f} LUFS, peak {20 * np.log10(music_peak):.1f} dBFS")
 
     # Every effect peaks below the music's own peak; scenes only turn them down from here.

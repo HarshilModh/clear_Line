@@ -1,20 +1,21 @@
 import type { ReactNode } from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { row } from "../data";
-import { fadeUp, popStyle, ramp } from "../motion";
+import { fadeUp, popStyle, ramp, useFrame } from "../motion";
 import { type Duck, Sfx } from "../parts/Sound";
 import { INK, Marker, MUTED } from "../parts/Text";
 
 const MEMOS = ["BNK-0010", "BNK-0031", "BNK-0022"].map((id) => row(id).memo);
 
-export const LENGTH = 180;
-const [ONE, TWO, THREE] = [[0, 64], [62, 122], [120, LENGTH]] as const;
+export const HOLD = 18;
+export const LENGTH = 168;
+const [ONE, TWO, THREE] = [[0, 60], [58, 116], [114, LENGTH]] as const;
 const MEMO_AT = TWO[0] + 14;
 const WRONG = THREE[0] + 14;
 export const DUCK: Duck = [[WRONG - 2, WRONG + 26]];
 
 function Statement({ from, to, children }: { from: number; to: number; children: ReactNode }) {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const enter = ramp(frame, from, from + 14);
   const leave = to < LENGTH ? ramp(frame, to - 10, to) : 0;
   if (enter === 0 || leave === 1) return null;
@@ -35,7 +36,7 @@ function Statement({ from, to, children }: { from: number; to: number; children:
 const BIG = { fontSize: 96, fontWeight: 740, letterSpacing: "-0.042em", lineHeight: 1.16 } as const;
 
 export default function Problem() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   return (
     <AbsoluteFill>
       <Statement from={ONE[0]} to={ONE[1]}>

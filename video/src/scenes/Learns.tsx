@@ -1,6 +1,6 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, row } from "../data";
-import { dollars, fadeUp, popStyle } from "../motion";
+import { dollars, fadeUp, popStyle, useFrame } from "../motion";
 import { Stage } from "../parts/Bits";
 import Pointer from "../parts/Pointer";
 import { type Duck, Sfx } from "../parts/Sound";
@@ -22,13 +22,13 @@ export const LENGTH = 162;
 export const DUCK: Duck = [[APPLY + 2, APPLY + 28]];
 
 export default function Learns() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const applied = frame >= APPLY + 4;
   const ruled = frame >= NEXT_RUN;
   return (
     <AbsoluteFill>
       <Caption kicker="Corrections"
-        sub="A person picks the invoice and the same checks run. Next time the line matches by rule, with no model call.">
+        sub="A person picks the invoice. Next time, a rule matches it.">
         It learns when<br />
         <Marker at={NEXT_RUN + 2}>you correct it.</Marker>
       </Caption>

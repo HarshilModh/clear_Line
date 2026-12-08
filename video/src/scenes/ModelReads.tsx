@@ -1,6 +1,6 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, row } from "../data";
-import { dollars, fadeUp, popStyle, ramp, typed } from "../motion";
+import { dollars, fadeUp, popStyle, ramp, typed, useFrame } from "../motion";
 import { Stage } from "../parts/Bits";
 import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -26,7 +26,7 @@ const MARK = 122;
 export const DUCK: Duck = [];
 
 export default function ModelReads() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const quote = claim.evidence_spans[0];
   const [before, after] = line.memo.split(quote);
   const mark = ramp(frame, MARK, MARK + 20);
@@ -34,7 +34,7 @@ export default function ModelReads() {
   return (
     <AbsoluteFill>
       <Caption kicker="Tier 2 · the model"
-        sub="It gets three things to read. No amounts, no invoices, no account numbers.">
+        sub="It sees the memo and names. No amounts, no invoices.">
         A memo in words.<br />
         The model <Marker at={22}>only reads.</Marker>
       </Caption>

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, row } from "../data";
-import { dollars, fadeUp, popStyle, ramp } from "../motion";
+import { dollars, fadeUp, popStyle, ramp, useFrame } from "../motion";
 import { CheckRow, Stage } from "../parts/Bits";
 import { type Duck, Sfx } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -15,12 +15,12 @@ const WRITTEN = 96;
 export const DUCK: Duck = [[WRITTEN - 2, WRITTEN + 24]];
 
 export default function CodeChecks() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const passed = detail.checks.filter((_, i) => frame >= CHECK_AT(i)).length;
   return (
     <AbsoluteFill>
       <Caption kicker="verify.check()"
-        sub="The same checks for rules and for the model. Confidence comes from them, never from the model.">
+        sub="Confidence comes from these checks, never from the model.">
         Code checks<br />
         <Marker at={26}>every claim.</Marker>
       </Caption>

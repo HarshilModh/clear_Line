@@ -632,6 +632,289 @@
   }
  ],
  "details": {
+  "BNK-0001": {
+   "line": {
+    "id": "BNK-0001",
+    "date": "2026-11-12",
+    "amount": "9,800.00",
+    "amount_cents": 980000,
+    "payer": "DUNMORE ANALYTICS INC",
+    "memo": "INV-1019 LESS 2PCT",
+    "method": "ACH"
+   },
+   "outcome": "AUTO",
+   "tier": 1,
+   "reason": null,
+   "checks": [
+    {
+     "detail": "INV-1019 in the ledger",
+     "name": "invoices_exist",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "all open",
+     "name": "invoices_open",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "owed by DUNMORE ANALYTICS INC or its group",
+     "name": "belongs_to_payer",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "9800.00 settles it (EARLY_PAY_DISCOUNT)",
+     "name": "amount_reconciles",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "no other combination fits",
+     "name": "unique_fit",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "bank line is new",
+     "name": "not_applied",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "under 50000.00",
+     "name": "under_limit",
+     "passed": true,
+     "reason": null
+    }
+   ],
+   "evidence": [
+    "memo cites INV-1019"
+   ],
+   "claim": null,
+   "model_id": null,
+   "prompt_version": null,
+   "idem_key": "68672895b20b26b915495402cd11608e23f89fcc45aa5ce39bd45feaf32e6735",
+   "invoice_ids": [
+    "INV-1019"
+   ],
+   "invoices": [
+    {
+     "id": "INV-1019",
+     "customer_id": "CUST-004",
+     "customer": "Dunmore Analytics Inc",
+     "amount": "10,000.00",
+     "amount_cents": 1000000,
+     "issue_date": "2026-11-04",
+     "status": "PAID",
+     "po": "PO-5519"
+    }
+   ],
+   "adjustment": {
+    "kind": "EARLY_PAY_DISCOUNT",
+    "amount": "200.00"
+   },
+   "resolve": null
+  },
+  "BNK-0013": {
+   "line": {
+    "id": "BNK-0013",
+    "date": "2026-11-23",
+    "amount": "3,765.00",
+    "amount_cents": 376500,
+    "payer": "HARBORVIEW TEXTILES CORP",
+    "memo": "PMT INV 1014 AND INV 1015",
+    "method": "ACH"
+   },
+   "outcome": "AUTO",
+   "tier": 0,
+   "reason": null,
+   "checks": [
+    {
+     "detail": "INV-1014+INV-1015 in the ledger",
+     "name": "invoices_exist",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "all open",
+     "name": "invoices_open",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "owed by HARBORVIEW TEXTILES CORP or its group",
+     "name": "belongs_to_payer",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "3765.00 settles it (exact)",
+     "name": "amount_reconciles",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "no other combination fits",
+     "name": "unique_fit",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "bank line is new",
+     "name": "not_applied",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "under 50000.00",
+     "name": "under_limit",
+     "passed": true,
+     "reason": null
+    }
+   ],
+   "evidence": [
+    "memo cites INV-1014",
+    "memo cites INV-1015"
+   ],
+   "claim": null,
+   "model_id": null,
+   "prompt_version": null,
+   "idem_key": "ea4beefeb0f94c4eecf89d9a87219fe3375ba796b38b0133c4aaedfee513855a",
+   "invoice_ids": [
+    "INV-1014",
+    "INV-1015"
+   ],
+   "invoices": [
+    {
+     "id": "INV-1014",
+     "customer_id": "CUST-009",
+     "customer": "Harborview Textiles Corp",
+     "amount": "1,500.00",
+     "amount_cents": 150000,
+     "issue_date": "2026-11-02",
+     "status": "PAID",
+     "po": "PO-5514"
+    },
+    {
+     "id": "INV-1015",
+     "customer_id": "CUST-009",
+     "customer": "Harborview Textiles Corp",
+     "amount": "2,265.00",
+     "amount_cents": 226500,
+     "issue_date": "2026-11-02",
+     "status": "PAID",
+     "po": "PO-5515"
+    }
+   ],
+   "adjustment": null,
+   "resolve": null
+  },
+  "BNK-0015": {
+   "line": {
+    "id": "BNK-0015",
+    "date": "2026-11-24",
+    "amount": "4,555.25",
+    "amount_cents": 455525,
+    "payer": "ALDER RIDGE",
+    "memo": "OPEN ITEMS NOV",
+    "method": "ACH"
+   },
+   "outcome": "AUTO",
+   "tier": 1,
+   "reason": null,
+   "checks": [
+    {
+     "detail": "INV-1016+INV-1017+INV-1018 in the ledger",
+     "name": "invoices_exist",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "all open",
+     "name": "invoices_open",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "owed by ALDER RIDGE or its group",
+     "name": "belongs_to_payer",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "4555.25 settles it (exact)",
+     "name": "amount_reconciles",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "no other combination fits",
+     "name": "unique_fit",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "bank line is new",
+     "name": "not_applied",
+     "passed": true,
+     "reason": null
+    },
+    {
+     "detail": "under 50000.00",
+     "name": "under_limit",
+     "passed": true,
+     "reason": null
+    }
+   ],
+   "evidence": [
+    "amount fits open invoices"
+   ],
+   "claim": null,
+   "model_id": null,
+   "prompt_version": null,
+   "idem_key": "adf06b4acb2b3be2fb443931fec7ba459c0eccd442085c412db3152a363afc90",
+   "invoice_ids": [
+    "INV-1016",
+    "INV-1017",
+    "INV-1018"
+   ],
+   "invoices": [
+    {
+     "id": "INV-1016",
+     "customer_id": "CUST-001",
+     "customer": "Alder Ridge Supply Inc",
+     "amount": "2,150.00",
+     "amount_cents": 215000,
+     "issue_date": "2026-11-02",
+     "status": "PAID",
+     "po": "PO-5516"
+    },
+    {
+     "id": "INV-1017",
+     "customer_id": "CUST-001",
+     "customer": "Alder Ridge Supply Inc",
+     "amount": "975.25",
+     "amount_cents": 97525,
+     "issue_date": "2026-11-02",
+     "status": "PAID",
+     "po": "PO-5517"
+    },
+    {
+     "id": "INV-1018",
+     "customer_id": "CUST-001",
+     "customer": "Alder Ridge Supply Inc",
+     "amount": "1,430.00",
+     "amount_cents": 143000,
+     "issue_date": "2026-11-02",
+     "status": "PAID",
+     "po": "PO-5518"
+    }
+   ],
+   "adjustment": null,
+   "resolve": null
+  },
   "BNK-0022": {
    "line": {
     "id": "BNK-0022",
@@ -1702,7 +1985,7 @@
    "outcome": "AUTO",
    "tier": 1,
    "reason": null,
-   "hash": "53feb41010a433ca502fe741400ee1f12e84a17628fee3dd38ab06b14fe0575e",
+   "hash": "b5d27d0634b0d8a4d3ea4a7a99ae38bdd4107421c1a9fda49720e677ce92616d",
    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
   },
   {
@@ -1710,24 +1993,24 @@
    "outcome": "AUTO",
    "tier": 0,
    "reason": null,
-   "hash": "22728fab8191bd7ea97e2370b7d966eb26a9f195a6e52c1e91b7f839e03e897d",
-   "prev_hash": "53feb41010a433ca502fe741400ee1f12e84a17628fee3dd38ab06b14fe0575e"
+   "hash": "72f8df404de37c6fc5de8ea340e74935ad77b30eb87aae08a066efe1783e74e9",
+   "prev_hash": "b5d27d0634b0d8a4d3ea4a7a99ae38bdd4107421c1a9fda49720e677ce92616d"
   },
   {
    "bank_txn_id": "BNK-0003",
    "outcome": "AUTO",
    "tier": 0,
    "reason": null,
-   "hash": "391c827b8f132c1efbe3fbcf8cbf30360178db2dee0e526e151b53f0a125088c",
-   "prev_hash": "22728fab8191bd7ea97e2370b7d966eb26a9f195a6e52c1e91b7f839e03e897d"
+   "hash": "435e230e3e8804f156d7145073f1405ea79932f7cf7b9d88c6abafc56e15b438",
+   "prev_hash": "72f8df404de37c6fc5de8ea340e74935ad77b30eb87aae08a066efe1783e74e9"
   },
   {
    "bank_txn_id": "BNK-0004",
    "outcome": "AUTO",
    "tier": 0,
    "reason": null,
-   "hash": "47801adfdac65beb8f2dc6c58db55506227b759c1926266e3c52680006838695",
-   "prev_hash": "391c827b8f132c1efbe3fbcf8cbf30360178db2dee0e526e151b53f0a125088c"
+   "hash": "31f40bda9ba6f144f583515c16d8b1b5e59f003bc2f0c63aaeea9fff1dbeb0b9",
+   "prev_hash": "435e230e3e8804f156d7145073f1405ea79932f7cf7b9d88c6abafc56e15b438"
   }
  ],
  "forgedBreaksAt": 3,

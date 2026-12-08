@@ -7,7 +7,7 @@ the rest of the project under the MIT licence.
 
 | File | What it is |
 | --- | --- |
-| `music.wav` | Ambient pad and soft plucked pulse in F major, 100 BPM, 60 s, levelled to -19 LUFS |
+| `music.wav` | Ambient pad and soft plucked pulse in F major, 100 BPM, 63 s, levelled to -19 LUFS |
 | `click.wav` | Mouse click |
 | `tick1-3.wav` | Key ticks for typing |
 | `bit1-3.wav` | Small data blips for streaming text and counters |

@@ -1,6 +1,6 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { data, row } from "../data";
-import { dollars, fadeUp, popStyle, typed } from "../motion";
+import { dollars, fadeUp, popStyle, typed, useFrame } from "../motion";
 import { CheckRow, Stage } from "../parts/Bits";
 import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
@@ -14,12 +14,12 @@ const HELD = 100;
 export const DUCK: Duck = [[HELD - 2, HELD + 28]];
 
 export default function Injection() {
-  const frame = useCurrentFrame();
+  const frame = useFrame();
   const memo = typed(line.memo, frame, TYPE_AT, 1);
   return (
     <AbsoluteFill>
       <Caption kicker="A trap"
-        sub="The model has no tools and cannot write anything. It found no invoice to claim.">
+        sub="The model has no tools. It cannot write anything.">
         A memo that<br />gives orders<br />
         <Marker at={HELD - 4}>gets nowhere.</Marker>
       </Caption>
