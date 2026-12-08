@@ -36,16 +36,16 @@ A wrong auto-match costs far more than an exception, so CI fails if there is eve
 ## How it works
 
 ```mermaid
-flowchart LR
-    L[Bank line] --> T0[Tier 0<br/>invoice number + exact amount]
-    T0 -- no answer --> T1[Tier 1<br/>known payer names, up to 4 invoices,<br/>discount and wire fee rules]
-    T1 -- no answer --> T2[Tier 2<br/>model reads the memo,<br/>returns claims with quotes]
-    T0 -- proposal --> V{verify.check<br/>every check passes?}
+flowchart TD
+    L[Bank line] --> T0[Tier 0: invoice number in the memo + exact amount]
+    T0 -- nothing certain --> T1[Tier 1: known payer names, up to 4 invoices, discount and wire fee rules]
+    T1 -- nothing certain --> T2[Tier 2: the model reads the memo and returns claims with quotes]
+    T0 -- proposal --> V{verify.check: does every check pass?}
     T1 -- proposal --> V
     T2 -- proposal --> V
-    V -- yes --> A[Audit log, then<br/>idempotent ledger write]
-    V -- no --> P[Exception for a person,<br/>with a reason code]
-    P -- person resolves --> M[Learned alias or rule<br/>+ new eval case]
+    V -- yes --> A[Audit log, then an idempotent ledger write]
+    V -- no --> P[Exception for a person, with a reason code]
+    P -- a person resolves it --> M[Learned alias or rule, plus a new eval case]
 ```
 
 Tiers only propose. One function, `verify.check()`, decides, and it treats a proposal from plain code and one from the model the same way. The ledger is a SQLite stand-in for an **ERP** (a company's accounting system).
