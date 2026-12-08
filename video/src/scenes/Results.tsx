@@ -1,11 +1,16 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { data, scores } from "../data";
 import { fadeUp, glide, ramp } from "../motion";
+import { type Duck, Sfx, Ticks } from "../parts/Sound";
 import { Marker, MUTED, Title } from "../parts/Text";
+
+export const LENGTH = 150;
+const COUNT = [28, 100] as const;
+export const DUCK: Duck = [[COUNT[1] - 2, COUNT[1] + 24]];
 
 export default function Results() {
   const frame = useCurrentFrame();
-  const grow = ramp(frame, 28, 100, glide);
+  const grow = ramp(frame, COUNT[0], COUNT[1], glide);
   return (
     <AbsoluteFill>
       <Title>
@@ -47,10 +52,13 @@ export default function Results() {
           );
         })}
       </AbsoluteFill>
-      <div style={{ ...fadeUp(frame, 100), position: "absolute", bottom: 58, left: 0, right: 0,
+      <div style={{ ...fadeUp(frame, COUNT[1]), position: "absolute", bottom: 58, left: 0, right: 0,
         textAlign: "center", fontSize: 26, color: MUTED }}>
         {scores[0].lines} labeled bank lines of synthetic data, written alongside the rules. Not a measure of real world accuracy.
       </div>
+      <Sfx at={0} name="whoosh2" volume={0.35} />
+      <Ticks from={COUNT[0] + 4} to={COUNT[1] - 10} every={4} kind="bit" volume={0.3} />
+      <Sfx at={COUNT[1]} name="chime" volume={0.8} />
     </AbsoluteFill>
   );
 }

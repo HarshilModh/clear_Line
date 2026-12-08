@@ -1,48 +1,69 @@
 import type { ComponentType, ReactNode } from "react";
-import { AbsoluteFill, Composition, Sequence, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Composition, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import "./fonts";
 import "../../web/src/styles.css";
 import "./video.css";
 import { FPS, ramp } from "./motion";
 import Canvas from "./parts/Canvas";
-import Audit from "./scenes/Audit";
-import Caught from "./scenes/Caught";
-import CodeChecks from "./scenes/CodeChecks";
-import EndCard from "./scenes/EndCard";
-import Injection from "./scenes/Injection";
-import Launch from "./scenes/Launch";
-import Learns from "./scenes/Learns";
-import ModelReads from "./scenes/ModelReads";
-import Problem from "./scenes/Problem";
-import Queue from "./scenes/Queue";
-import Rerun from "./scenes/Rerun";
-import Results from "./scenes/Results";
-import Reveal from "./scenes/Reveal";
-import RunLines from "./scenes/RunLines";
+import * as Audit from "./scenes/Audit";
+import * as Caught from "./scenes/Caught";
+import * as CodeChecks from "./scenes/CodeChecks";
+import * as EndCard from "./scenes/EndCard";
+import * as Injection from "./scenes/Injection";
+import * as Launch from "./scenes/Launch";
+import * as Learns from "./scenes/Learns";
+import * as ModelReads from "./scenes/ModelReads";
+import * as Problem from "./scenes/Problem";
+import * as Rerun from "./scenes/Rerun";
+import * as Results from "./scenes/Results";
+import * as Reveal from "./scenes/Reveal";
+import * as RunLines from "./scenes/RunLines";
+import * as Search from "./scenes/Search";
+import type { Duck } from "./parts/Sound";
 
-/** Order and length of the film. Move a line to move a scene. */
-const SCENES: [string, ComponentType, number][] = [
-  ["Problem", Problem, 207],
-  ["Launch", Launch, 132],
-  ["Reveal", Reveal, 117],
-  ["RunLines", RunLines, 162],
-  ["ModelReads", ModelReads, 177],
-  ["CodeChecks", CodeChecks, 147],
-  ["Injection", Injection, 147],
-  ["Caught", Caught, 162],
-  ["Results", Results, 177],
-  ["Queue", Queue, 117],
-  ["Learns", Learns, 180],
-  ["Rerun", Rerun, 117],
-  ["Audit", Audit, 147],
-  ["EndCard", EndCard, 165],
+interface SceneModule {
+  default: ComponentType;
+  LENGTH: number;
+  DUCK: Duck;
+}
+
+/** Order of the film. Each scene file sets its own length and the moments the music steps back. */
+const SCENES: [string, SceneModule][] = [
+  ["Problem", Problem],
+  ["Launch", Launch],
+  ["Reveal", Reveal],
+  ["RunLines", RunLines],
+  ["ModelReads", ModelReads],
+  ["CodeChecks", CodeChecks],
+  ["Injection", Injection],
+  ["Caught", Caught],
+  ["Results", Results],
+  ["Learns", Learns],
+  ["Rerun", Rerun],
+  ["Audit", Audit],
+  ["Search", Search],
+  ["EndCard", EndCard],
 ];
 
 const OVERLAP = 12;
+/** Frames a scene stays mounted after it leaves the screen, so its sounds can ring out. */
+const TAIL = 45;
 const starts = SCENES.map((_, i) =>
-  SCENES.slice(0, i).reduce((sum, [, , length]) => sum + length - OVERLAP, 0),
+  SCENES.slice(0, i).reduce((sum, [, scene]) => sum + scene.LENGTH - OVERLAP, 0),
 );
-const TOTAL = starts[SCENES.length - 1] + SCENES[SCENES.length - 1][2];
+const TOTAL = starts[SCENES.length - 1] + SCENES[SCENES.length - 1][1].LENGTH;
+
+/** Music level: in over 1 s, out over the last 2 s, and about 7 dB down at each key moment. */
+const DUCKED = 0.44;
+const ducks = SCENES.flatMap(([, scene], i) =>
+  scene.DUCK.map(([from, to]) => [starts[i] + from, starts[i] + to] as const));
+const musicVolume = (frame: number) => {
+  const duck = Math.min(1, ...ducks.map(([from, to]) =>
+    1 - (1 - DUCKED) * Math.min(ramp(frame, from, from + 6), 1 - ramp(frame, to, to + 14))));
+  const fades = interpolate(frame, [0, FPS, TOTAL - 2 * FPS, TOTAL], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return fades * duck;
+};
 
 /** Soft blur and scale in and out, so neighbours cross over. */
 function Fade({ length, first, last, children }: {
@@ -59,6 +80,7 @@ function Fade({ length, first, last, children }: {
     <AbsoluteFill
       style={{
         opacity: enter * (1 - leave),
+        visibility: frame >= length ? "hidden" : undefined,
         filter: blur > 0.1 ? `blur(${blur}px)` : undefined,
         transform: `scale(${0.96 + 0.04 * enter + 0.035 * leave})`,
       }}
@@ -72,10 +94,11 @@ function Film() {
   return (
     <AbsoluteFill>
       <Canvas />
-      {SCENES.map(([name, Scene, length], i) => (
-        <Sequence key={name} name={name} from={starts[i]} durationInFrames={length}>
-          <Fade length={length} first={i === 0} last={i === SCENES.length - 1}>
-            <Scene />
+      <Audio src={staticFile("audio/music.wav")} volume={musicVolume} />
+      {SCENES.map(([name, scene], i) => (
+        <Sequence key={name} name={name} from={starts[i]} durationInFrames={scene.LENGTH + TAIL}>
+          <Fade length={scene.LENGTH} first={i === 0} last={i === SCENES.length - 1}>
+            <scene.default />
           </Fade>
         </Sequence>
       ))}

@@ -4,9 +4,12 @@ import { data } from "../data";
 import { fadeUp, pop } from "../motion";
 import { Stage } from "../parts/Bits";
 import Pointer from "../parts/Pointer";
+import { type Duck, Sfx } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
 
 const CLICKS = [30, 66];
+export const LENGTH = 108;
+export const DUCK: Duck = [];
 
 export default function Rerun() {
   const frame = useCurrentFrame();
@@ -34,9 +37,12 @@ export default function Rerun() {
         </div>
         <Pointer size={0.65}
           stops={[{ at: 0, x: 400, y: 290 }, { at: 26, x: 240, y: 196 }, { at: 74, x: 240, y: 196 },
-            { at: 100, x: 370, y: 300 }]}
+            { at: 96, x: 370, y: 300 }]}
           clicks={CLICKS} />
       </Stage>
+      <Sfx at={0} name="whoosh2" volume={0.35} />
+      {CLICKS.map((at) => <Sfx key={at} at={at} name="click" volume={0.85} />)}
+      <Sfx at={CLICKS[0] + 6} name="pop" volume={0.5} />
     </AbsoluteFill>
   );
 }

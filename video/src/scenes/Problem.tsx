@@ -2,14 +2,21 @@ import type { ReactNode } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { row } from "../data";
 import { fadeUp, popStyle, ramp } from "../motion";
+import { type Duck, Sfx } from "../parts/Sound";
 import { INK, Marker, MUTED } from "../parts/Text";
 
 const MEMOS = ["BNK-0010", "BNK-0031", "BNK-0022"].map((id) => row(id).memo);
 
+export const LENGTH = 180;
+const [ONE, TWO, THREE] = [[0, 64], [62, 122], [120, LENGTH]] as const;
+const MEMO_AT = TWO[0] + 14;
+const WRONG = THREE[0] + 14;
+export const DUCK: Duck = [[WRONG - 2, WRONG + 26]];
+
 function Statement({ from, to, children }: { from: number; to: number; children: ReactNode }) {
   const frame = useCurrentFrame();
   const enter = ramp(frame, from, from + 14);
-  const leave = to < 207 ? ramp(frame, to - 10, to) : 0;
+  const leave = to < LENGTH ? ramp(frame, to - 10, to) : 0;
   if (enter === 0 || leave === 1) return null;
   return (
     <AbsoluteFill
@@ -31,25 +38,25 @@ export default function Problem() {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill>
-      <Statement from={0} to={72}>
+      <Statement from={ONE[0]} to={ONE[1]}>
         <div style={BIG}>
           Money arrives.<br />
-          <Marker at={16}>Which invoice</Marker> does it pay?
+          <Marker at={14}>Which invoice</Marker> does it pay?
         </div>
-        <div style={{ ...fadeUp(frame, 26), fontSize: 32, color: MUTED }}>
+        <div style={{ ...fadeUp(frame, 24), fontSize: 32, color: MUTED }}>
           Cash application: matching bank payments to open invoices.
         </div>
       </Statement>
-      <Statement from={70} to={140}>
+      <Statement from={TWO[0]} to={TWO[1]}>
         <div style={BIG}>
-          Bank memos are written <Marker at={86}>in a hurry.</Marker>
+          Bank memos are written <Marker at={MEMO_AT - 2}>in a hurry.</Marker>
         </div>
         <div style={{ display: "flex", gap: 22 }}>
           {MEMOS.map((memo, i) => (
             <span
               key={memo}
               className="sheet mono"
-              style={{ ...popStyle(frame, 88 + i * 7), fontSize: 28, padding: "20px 28px",
+              style={{ ...popStyle(frame, MEMO_AT + i * 7), fontSize: 28, padding: "20px 28px",
                 borderRadius: 14 }}
             >
               {memo}
@@ -57,12 +64,16 @@ export default function Problem() {
           ))}
         </div>
       </Statement>
-      <Statement from={138} to={207}>
+      <Statement from={THREE[0]} to={THREE[1]}>
         <div style={BIG}>
-          A <Marker at={154} color="#ffcdc7">wrong match</Marker> costs far more<br />
+          A <Marker at={WRONG} color="#ffcdc7">wrong match</Marker> costs far more<br />
           than asking a person.
         </div>
       </Statement>
+      <Sfx at={TWO[0] - 8} name="whoosh" volume={0.45} />
+      {MEMOS.map((memo, i) => <Sfx key={memo} at={MEMO_AT + i * 7} name="pop" volume={0.5} />)}
+      <Sfx at={THREE[0] - 8} name="whoosh2" volume={0.45} />
+      <Sfx at={WRONG} name="thud" volume={0.8} />
     </AbsoluteFill>
   );
 }

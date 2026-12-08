@@ -3,6 +3,7 @@ import { data, row } from "../data";
 import { dollars, fadeUp, popStyle } from "../motion";
 import { Stage } from "../parts/Bits";
 import Pointer from "../parts/Pointer";
+import { type Duck, Sfx } from "../parts/Sound";
 import { Caption, Marker } from "../parts/Text";
 
 const line = row("BNK-0031");
@@ -16,7 +17,9 @@ const OPEN = 26;
 const CHOOSE = 46;
 const TICK = 70;
 const APPLY = 94;
-const NEXT_RUN = 138;
+const NEXT_RUN = 132;
+export const LENGTH = 162;
+export const DUCK: Duck = [[APPLY + 2, APPLY + 28]];
 
 export default function Learns() {
   const frame = useCurrentFrame();
@@ -27,7 +30,7 @@ export default function Learns() {
       <Caption kicker="Corrections"
         sub="A person picks the invoice and the same checks run. Next time the line matches by rule, with no model call.">
         It learns when<br />
-        <Marker at={142}>you correct it.</Marker>
+        <Marker at={NEXT_RUN + 2}>you correct it.</Marker>
       </Caption>
       <Stage width={540} scale={1.45} style={{ position: "relative", height: 540 }}>
         <div className="card-head" style={{ margin: 0, height: 24 }}>
@@ -104,9 +107,13 @@ export default function Learns() {
             { at: OPEN + 3, x: 330, y: 244 }, { at: CHOOSE - 4, x: 230, y: 319 },
             { at: CHOOSE + 6, x: 230, y: 319 }, { at: TICK - 3, x: 47, y: 310 },
             { at: TICK + 6, x: 47, y: 310 }, { at: APPLY - 3, x: 108, y: 376 },
-            { at: APPLY + 10, x: 108, y: 376 }, { at: 130, x: 440, y: 505 }]}
+            { at: APPLY + 10, x: 108, y: 376 }, { at: 124, x: 440, y: 505 }]}
           clicks={[OPEN, CHOOSE, TICK, APPLY]} />
       </Stage>
+      <Sfx at={0} name="whoosh" volume={0.35} />
+      {[OPEN, CHOOSE, TICK, APPLY].map((at) => <Sfx key={at} at={at} name="click" volume={0.85} />)}
+      <Sfx at={APPLY + 4} name="chime" volume={0.75} />
+      <Sfx at={NEXT_RUN} name="pop" volume={0.6} />
     </AbsoluteFill>
   );
 }

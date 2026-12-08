@@ -3,6 +3,7 @@ import { ramp, glide } from "../motion";
 import AppWindow, { HEIGHT, WIDTH } from "../parts/AppWindow";
 import Logo from "../parts/Logo";
 import Pointer from "../parts/Pointer";
+import { type Duck, Sfx } from "../parts/Sound";
 import { Flow, Proof } from "../parts/Screens";
 
 const APPS = ["finder", "chrome", "mail", "messages", "notes", "terminal", "vscode", "clearline",
@@ -35,7 +36,10 @@ function dock(x: number | null, strength: number) {
 
 const HOME = dock(null, 0).centres[APPS.indexOf("clearline")];
 const TARGET = dock(HOME, 1).centres[APPS.indexOf("clearline")];
+export const LENGTH = 126;
 const CLICK = 66;
+const GROW = [84, 116] as const;
+export const DUCK: Duck = [[CLICK, GROW[1] + 4]];
 
 export default function Launch() {
   const frame = useCurrentFrame();
@@ -44,7 +48,7 @@ export default function Launch() {
   const { scales, widths, centres } = dock(x, strength);
   const bounce = frame > CLICK && frame < CLICK + 30
     ? Math.abs(Math.sin(((frame - CLICK) / 15) * Math.PI)) * 46 : 0;
-  const grow = ramp(frame, 84, 116, glide);
+  const grow = ramp(frame, GROW[0], GROW[1], glide);
   const icon = centres[APPS.indexOf("clearline")];
 
   return (
@@ -93,7 +97,7 @@ export default function Launch() {
 
       <Pointer
         stops={[{ at: 0, x: 250, y: 720 }, { at: 14, x: 330, y: 1000 }, { at: 54, x: TARGET, y: 996 },
-          { at: 90, x: TARGET, y: 996 }, { at: 125, x: 1500, y: 700 }]}
+          { at: 90, x: TARGET, y: 996 }, { at: 120, x: 1500, y: 700 }]}
         clicks={[CLICK]}
       />
 
@@ -101,7 +105,7 @@ export default function Launch() {
         <div style={{ position: "absolute",
           left: icon + (960 - icon) * grow - WIDTH / 2,
           top: 990 + (562 - 990) * grow - HEIGHT / 2,
-          transform: `scale(${0.06 + (1.34 - 0.06) * grow})`, opacity: ramp(frame, 84, 92) }}>
+          transform: `scale(${0.06 + (1.34 - 0.06) * grow})`, opacity: ramp(frame, GROW[0], GROW[0] + 8) }}>
           <AppWindow page="Overview" ran={false}
             subtitle="The model never makes a match. Code checks every claim.">
             <Proof />
@@ -109,6 +113,10 @@ export default function Launch() {
           </AppWindow>
         </div>
       )}
+      <Sfx at={0} name="whoosh" volume={0.35} />
+      <Sfx at={CLICK} name="click" volume={0.9} />
+      {/* The swell peaks 45 frames in, as the window lands. */}
+      <Sfx at={GROW[1] - 45} name="swell" volume={0.85} />
     </AbsoluteFill>
   );
 }

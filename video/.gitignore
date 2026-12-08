@@ -3,3 +3,5 @@ out/
 # Apple fonts and app icons, made by npm run assets
 public/fonts/
 public/icons/
+# Synthesised by npm run audio (scripts/make_audio.py)
+public/audio/*.wav

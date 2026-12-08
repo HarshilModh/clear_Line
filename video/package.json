@@ -6,14 +6,15 @@
   "scripts": {
     "assets": "sh scripts/assets.sh",
     "data": "cd .. && uv run --offline python video/scripts/export_data.py",
-    "prestudio": "npm run assets",
+    "prestudio": "npm run assets && npm run audio",
     "studio": "remotion studio",
-    "prerender": "npm run assets",
-    "render": "remotion render Demo out/demo.mp4",
-    "prestill": "npm run assets",
+    "prerender": "npm run assets && npm run audio",
+    "render": "remotion render Demo out/demo.mp4 --codec=h264 --audio-codec=aac --audio-bitrate=192k",
+    "prestill": "npm run assets && npm run audio",
     "still": "remotion still Demo",
     "sheet": "node scripts/sheet.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audio": "python3 scripts/make_audio.py"
   },
   "dependencies": {
     "@remotion/bundler": "^4.0.549",

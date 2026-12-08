@@ -2,6 +2,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { rows } from "../data";
 import { fadeUp, glide, pop, ramp } from "../motion";
 import Logo, { Wordmark } from "../parts/Logo";
+import { type Duck, Sfx } from "../parts/Sound";
 import { MUTED } from "../parts/Text";
 
 const PICKED = ["BNK-0022", "BNK-0010", "BNK-0031", "BNK-0001", "BNK-0004", "BNK-0024",
@@ -9,10 +10,15 @@ const PICKED = ["BNK-0022", "BNK-0010", "BNK-0031", "BNK-0001", "BNK-0004", "BNK
 const FROM = [[-640, -330], [560, -370], [-700, 60], [660, 20], [-480, 340], [470, 330],
   [-110, -420], [90, 420], [-820, -140], [790, -170]];
 
+export const LENGTH = 108;
+const LOGO = 36;
+const CLOSED = 70;
+export const DUCK: Duck = [[CLOSED - 4, CLOSED + 26]];
+
 /** Real memos gather and become the mark. */
 export default function Reveal() {
   const frame = useCurrentFrame();
-  const apart = 1 - ramp(frame, 46, 70, glide);
+  const apart = 1 - ramp(frame, CLOSED - 24, CLOSED, glide);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
       {PICKED.map((id, i) => {
@@ -29,16 +35,19 @@ export default function Reveal() {
       })}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 36,
         transform: "translateY(-10px)" }}>
-        <div style={{ transform: `scale(${0.4 + 0.6 * pop(frame, 36)})`,
-          opacity: ramp(frame, 36, 44),
+        <div style={{ transform: `scale(${0.4 + 0.6 * pop(frame, LOGO)})`,
+          opacity: ramp(frame, LOGO, LOGO + 8),
           filter: "drop-shadow(0 34px 44px rgba(18,184,134,0.35))" }}>
           <Logo size={250} apart={apart} drawn={ramp(frame, 40, 64)} filled={ramp(frame, 56, 72)} />
         </div>
-        <div style={fadeUp(frame, 70)}><Wordmark size={110} /></div>
+        <div style={fadeUp(frame, CLOSED)}><Wordmark size={110} /></div>
         <div style={{ ...fadeUp(frame, 80), fontSize: 34, color: MUTED, marginTop: -14 }}>
           A cash application agent that checks before it writes
         </div>
       </div>
+      <Sfx at={2} name="whoosh2" volume={0.5} />
+      <Sfx at={LOGO} name="pop" volume={0.6} />
+      <Sfx at={CLOSED - 3} name="chime" volume={0.8} />
     </AbsoluteFill>
   );
 }
