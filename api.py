@@ -1,6 +1,7 @@
 """Local web API for the demo. It shows results and calls the same functions as the CLI.
 
-No matching logic lives here. It listens on this machine only.
+No matching logic lives here. By default it answers only on this machine; a hosted
+demo names its address in CLEARLINE_HOSTS (Render sets RENDER_EXTERNAL_HOSTNAME itself).
 
 Run: uv run uvicorn api:app --host 127.0.0.1 --port 8000
 """
@@ -233,7 +234,10 @@ def create_app(
 ) -> FastAPI:
     work = Workspace(db, audit, memory or Memory(), make_extractor)
     app = FastAPI(title="clear_Line")
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    # Local only, unless a hosted demo names its own address (CLEARLINE_HOSTS=a.example,b.example).
+    named = f'{os.environ.get("CLEARLINE_HOSTS", "")},{os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")}'
+    extra = [h.strip() for h in named.split(",") if h.strip()]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *extra])
 
     @app.middleware("http")
     async def json_only(request: Request, call_next):

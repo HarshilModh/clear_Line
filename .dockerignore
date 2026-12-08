@@ -1,0 +1,17 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+*.db
+audit*.jsonl
+audit*.head
+web/node_modules
+web/dist
+video
+specs
+.specify
+.claude
+CLAUDE.md
+DEMO_SCRIPT.md

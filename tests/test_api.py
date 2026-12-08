@@ -124,3 +124,15 @@ def test_bad_requests(web):
     assert web.client.get("/api/summary", headers={"host": "evil.example"}).status_code == 400
     assert web.post("exceptions/BNK-0031/resolve",
                     {"invoice_ids": [], "customer_id": "CUST-008"}).status_code == 422
+
+
+def test_only_named_hosts_are_served(tmp_path, monkeypatch):
+    def status(host: str) -> int:
+        app = create_app(tmp_path / "erp.db", tmp_path / "audit.jsonl", Memory(
+            aliases=tmp_path / "a.json", rules=tmp_path / "r.json", cases=tmp_path / "c.json"),
+            FakeExtractor, static=tmp_path / "no-build")
+        return TestClient(app, base_url=f"http://{host}").get("/api/summary").status_code
+
+    assert status("demo.example.com") == 400
+    monkeypatch.setenv("CLEARLINE_HOSTS", "demo.example.com")
+    assert status("demo.example.com") == 200 and status("other.example.com") == 400
