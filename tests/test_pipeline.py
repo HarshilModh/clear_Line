@@ -152,6 +152,6 @@ def test_a_model_that_names_the_wrong_company_cannot_force_a_wrong_match(tmp_pat
     for number, customer in enumerate(CUSTOMERS):
         connection = erp.connect(tmp_path / f"{number}.db")
         erp.seed(connection, CUSTOMERS, loaders.load_invoices())
-        liar = FakeExtractor(lambda txn: claim(hint=customer.name, spans=[txn.memo]))
+        liar = FakeExtractor(lambda txn, name=customer.name: claim(hint=name, spans=[txn.memo]))
         assert wrong_matches(decide_all(connection, liar)) == [], customer.name
         connection.close()

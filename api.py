@@ -235,7 +235,7 @@ def create_app(
     work = Workspace(db, audit, memory or Memory(), make_extractor)
     app = FastAPI(title="clear_Line")
     # Local only, unless a hosted demo names its own address (CLEARLINE_HOSTS=a.example,b.example).
-    named = f'{os.environ.get("CLEARLINE_HOSTS", "")},{os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")}'
+    named = ",".join(os.environ.get(k, "") for k in ("CLEARLINE_HOSTS", "RENDER_EXTERNAL_HOSTNAME"))
     extra = [h.strip() for h in named.split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *extra])
 

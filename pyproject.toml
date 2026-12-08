@@ -1,7 +1,10 @@
 [project]
 name = "clearline"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cash application agent: the model makes claims, code checks them"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Harshil Modh" }]
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7",
@@ -13,7 +16,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.17.6",
+]
 
 [tool.uv]
 package = false
@@ -21,3 +28,11 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["web", "video"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]

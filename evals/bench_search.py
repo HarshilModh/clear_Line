@@ -45,8 +45,10 @@ def main() -> None:
                       memo="", method="WIRE",
                       amount_cents=sum(i.open_cents for i in pool[3:7]) - 25_00)
         total = sum(comb(size, k) for k in range(1, MAX_INVOICES_PER_PAYMENT + 1))
-        pruned = seconds(lambda: fits(txn, pool, TERMS, []))
-        slow = f"{seconds(lambda: every_combination(txn, pool)):.2f} s" if size <= 100 else "not run"
+        pruned = seconds(lambda txn=txn, pool=pool: fits(txn, pool, TERMS, []))
+        slow = "not run"
+        if size <= 100:
+            slow = f"{seconds(lambda txn=txn, pool=pool: every_combination(txn, pool)):.2f} s"
         print(f"| {size} | {total:,} | {slow} | {pruned * 1000:.1f} ms |")
 
 

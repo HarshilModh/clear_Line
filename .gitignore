@@ -12,3 +12,7 @@ audit*.jsonl
 web/node_modules/
 web/dist/
 audit*.head
+
+# Local tooling, not part of the project
+.specify/
+.claude/
