@@ -3,7 +3,9 @@ import json
 import pytest
 
 from clearline import erp, loaders
-from clearline.audit import GENESIS, SKIPPED, AuditLog, read, verify_chain
+from clearline.audit import (
+    GENESIS, SKIPPED, AuditLog, head_path, read, record_hash, verify_chain,
+)
 from clearline.pipeline import run
 from tests.fakes import FakeExtractor
 
@@ -69,3 +71,36 @@ def edit_outcome(lines):
 def test_tampering_is_caught_at_the_first_bad_line(path, change, bad_line):
     rewrite(path, change)
     assert verify_chain(path) == (False, bad_line)
+
+
+def test_the_head_file_tracks_the_log(path):
+    head = json.loads(head_path(path).read_text())
+    assert head == {"records": len(TXNS), "hash": read(path)[-1]["hash"]}
+
+
+def test_records_cut_from_the_end_are_caught(path):
+    """Every remaining line still chains correctly. Only the head can tell."""
+    rewrite(path, lambda lines: lines[:-3])
+    assert verify_chain(path) == (False, len(TXNS) - 2)
+
+
+def test_a_record_added_without_the_writer_is_caught(path):
+    def forge(lines):
+        record = {**json.loads(lines[-1]), "bank_txn_id": "BNK-FAKE"}
+        record["prev_hash"] = record.pop("hash")
+        record["hash"] = record_hash(record)
+        return [*lines, json.dumps(record)]
+
+    rewrite(path, forge)
+    assert verify_chain(path) == (False, len(TXNS) + 1)
+
+
+def test_a_missing_head_is_not_trusted(path):
+    head_path(path).unlink()
+    assert verify_chain(path) == (False, len(TXNS) + 1)
+
+
+def test_an_empty_log_needs_no_head(tmp_path):
+    empty = tmp_path / "audit.jsonl"
+    empty.write_text("")
+    assert verify_chain(empty) == (True, None)

@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import create_app
+from clearline.audit import verify_chain
 from clearline.resolve import Memory
 from tests.fakes import FakeExtractor
 
@@ -100,6 +101,8 @@ def test_reset_forgets_and_keeps_the_old_audit_log(web):
     summary = web.get("summary")
     assert summary["not_run"] == 34 and summary["learned"] == {"aliases": 0, "rules": 0}
     assert not web.audit.exists() and len(list(web.folder.glob("audit.*.jsonl"))) == 1
+    [kept] = web.folder.glob("audit.*.jsonl")
+    assert verify_chain(kept) == (True, None)  # its head file moved with it
 
 
 def test_an_edited_audit_log_is_reported(web):

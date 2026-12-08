@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from clearline import erp, loaders
-from clearline.audit import AuditLog, read, verify_chain
+from clearline.audit import AuditLog, head_path, read, verify_chain
 from clearline.cache import Cache
 from clearline.customers import group, match
 from clearline.extract import CACHE_DIR, Extractor
@@ -218,7 +218,10 @@ class Workspace:
         with self.lock:
             if self.audit.exists():
                 stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
-                self.audit.rename(self.audit.with_name(f"{self.audit.stem}.{stamp}.jsonl"))
+                kept = self.audit.with_name(f"{self.audit.stem}.{stamp}.jsonl")
+                self.audit.rename(kept)
+                if head_path(self.audit).exists():  # the head travels with its log
+                    head_path(self.audit).rename(head_path(kept))
             self.db.unlink(missing_ok=True)
             self.memory.forget()
 
