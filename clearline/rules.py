@@ -3,14 +3,17 @@
 Nothing here writes. A tier only proposes candidates; verify.py decides.
 """
 
+import math
 import re
+from bisect import bisect_left, bisect_right
+from decimal import Decimal
 from itertools import combinations
 
 from clearline.models import (
     Adjustment, BankTxn, Candidate, Check, Invoice, Reason, TaughtMatch, Terms, discounted_cents,
     format_cents,
 )
-from config import DISCOUNT_DAYS, FEE_MAX_CENTS, MAX_INVOICES_PER_PAYMENT
+from config import DISCOUNT_DAYS, DISCOUNT_RATE, FEE_MAX_CENTS, MAX_INVOICES_PER_PAYMENT
 
 INVOICE_RE = re.compile(r"\bINV[\s\-#:]*0*(\d{3,6})\b", re.IGNORECASE)
 
@@ -58,13 +61,60 @@ def late_discount(txn: BankTxn, invoices: list[Invoice], terms: dict[str, Terms]
             and not _in_window(txn, invoices))
 
 
+def total_range(txn: BankTxn) -> tuple[int, int]:
+    """Lowest and highest open total any allowed reading of this payment could have.
+
+    Every reading pays at least the amount received, since a discount or a fee only ever
+    makes the payment smaller than the invoices. The most it can be is the amount plus the
+    largest fee, or the amount grossed up for the discount (allowing half a cent of rounding
+    per invoice).
+    """
+    rounding = Decimal(MAX_INVOICES_PER_PAYMENT) / 2
+    discounted = math.ceil((txn.amount_cents + rounding) / (1 - DISCOUNT_RATE))
+    fee = txn.amount_cents + FEE_MAX_CENTS if txn.method == "WIRE" else txn.amount_cents
+    return txn.amount_cents, max(discounted, fee)
+
+
+def bundles(pool: list[Invoice], low: int, high: int) -> list[list[Invoice]]:
+    """Every group of up to 4 invoices whose open total is between low and high.
+
+    Same groups, in the same order, as trying every combination, but it skips any group
+    that is already too large: invoices are tried smallest first, so once one is too big,
+    every larger one is too. The last invoice of a group is found by binary search.
+    """
+    if any(i.open_cents < 0 for i in pool):  # the pruning assumes no negative balances
+        return [list(group) for size in range(1, MAX_INVOICES_PER_PAYMENT + 1)
+                for group in combinations(pool, size)
+                if low <= sum(i.open_cents for i in group) <= high]
+    order = sorted(range(len(pool)), key=lambda n: pool[n].open_cents)
+    values = [pool[n].open_cents for n in order]
+    found: list[tuple[int, ...]] = []
+
+    def walk(start: int, chosen: tuple[int, ...], total: int, left: int) -> None:
+        if left == 1:
+            first = bisect_left(values, low - total, start)
+            last = bisect_right(values, high - total, start)
+            found.extend(chosen + (n,) for n in range(first, last))
+            return
+        for n in range(start, len(values)):
+            if total + values[n] * left > high:  # the rest are at least this big
+                break
+            walk(n + 1, chosen + (n,), total + values[n], left - 1)
+
+    for size in range(1, MAX_INVOICES_PER_PAYMENT + 1):
+        walk(0, (), 0, size)
+    groups = sorted((sorted(order[n] for n in group) for group in found),
+                    key=lambda group: (len(group), group))
+    return [[pool[n] for n in group] for group in groups]
+
+
 def fits(
     txn: BankTxn, pool: list[Invoice], terms: dict[str, Terms], named: list[str]
 ) -> list[Fit]:
     """Every way the payment can be explained.
 
     If the memo names invoices, only exactly those are considered. Otherwise every
-    combination of up to 4 open invoices in the pool.
+    combination of up to 4 open invoices in the pool whose total is in range.
     """
     if named:
         by_id = {i.id: i for i in pool}
@@ -72,8 +122,7 @@ def fits(
             return []
         groups = [[by_id[n] for n in named]]
     else:
-        sizes = range(1, MAX_INVOICES_PER_PAYMENT + 1)
-        groups = [list(c) for size in sizes for c in combinations(pool, size)]
+        groups = bundles(pool, *total_range(txn))
     found = []
     for group in groups:
         ok, adjustment = reconcile(txn, group, terms)
@@ -143,12 +192,10 @@ def near_miss(
     if paid:
         return miss(Reason.POSSIBLE_DUPLICATE, f"{describe(paid)} is already paid")
     if not refs:
-        sizes = range(1, MAX_INVOICES_PER_PAYMENT + 1)
-        for size in sizes:
-            for group in combinations(pool, size):
-                if late_discount(txn, list(group), terms):
-                    return miss(Reason.UNEARNED_DISCOUNT,
-                                f"2% discount on {describe(list(group))} after the window")
+        for group in bundles(pool, *total_range(txn)):
+            if late_discount(txn, group, terms):
+                return miss(Reason.UNEARNED_DISCOUNT,
+                            f"2% discount on {describe(group)} after the window")
         return None
     open_cited = [i for i in pool if i.id in refs]
     if len(open_cited) != len(refs):
